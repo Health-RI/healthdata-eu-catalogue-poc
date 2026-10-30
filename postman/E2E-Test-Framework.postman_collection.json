@@ -1,0 +1,952 @@
+{
+	"info": {
+		"_postman_id": "3db748e4-2edf-4380-aad5-bc0de3665a1e",
+		"name": "Healthdata/ITB Demo",
+		"description": "This Collection is used to communicate with National Dispatcher in order to:\n\n- Create, Update and Delete a Dataset.\n    \n- Create, Update and Delete a Dataset ( for an unhappy path test cases).\n    \n- Retrieve a Data Access and Request Application Form from National Dispatcher.\n    \n- Retrieve the Domibus Message ID of the outgoing message.\n    \n- Retrieve the Domibus Message ID, the Status and the Error Code of the corrersponding report.\n    \n\nNote: You need to initialize the collection variables that stores the hostname of each endpoint.\n\n- \"nationalDispatcher_environment_url\": In this variable, you will have to store the hostname of National Dispatcher.\n    \n- \"nationalDomibus_environment_url\": In this variable you will have to store the hostname of National Domibus.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "31040013"
+	},
+	"item": [
+		{
+			"name": "Dataset",
+			"item": [
+				{
+					"name": "Create Dataset (Non-Public Dataset)",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"content-type": true
+						}
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "text/turtle",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "@prefix access: <http://publications.europa.eu/resource/authority/access-right/>.\r\n@prefix adms: <http://www.w3.org/ns/adms#>.\r\n@prefix availability: <http://publications.europa.eu/resource/authority/planned-availability/>.\r\n@prefix cc: <http://creativecommons.org/ns#>.\r\n@prefix corp: <http://publications.europa.eu/resource/authority/corporate-body/>.\r\n@prefix country: <http://publications.europa.eu/resource/authority/country/>.\r\n@prefix csvw: <http://www.w3.org/ns/csvw#>.\r\n@prefix cv: <http://data.europa.eu/m8g/>.\r\n@prefix dataset-type: <http://publications.europa.eu/resource/authority/dataset-type/>.\r\n@prefix dc: <http://purl.org/dc/elements/1.1/>.\r\n@prefix dcat: <http://www.w3.org/ns/dcat#>.\r\n@prefix dcatap: <http://data.europa.eu/r5r/>.\r\n@prefix dct: <http://purl.org/dc/terms/>.\r\n@prefix dpv: <https://w3id.org/dpv#>.\r\n@prefix dpv-pd: <https://w3id.org/dpv/dpv-pd#>.\r\n@prefix dqv: <http://www.w3.org/ns/dqv#>.\r\n@prefix eli: <http://data.europa.eu/eli/ontology#>.\r\n@prefix ex: <http://example.com/>.\r\n@prefix file: <http://publications.europa.eu/resource/authority/file-type/>.\r\n@prefix foaf: <http://xmlns.com/foaf/0.1/>.\r\n@prefix frequency: <http://publications.europa.eu/resource/authority/frequency/>.\r\n@prefix geodcatap: <http://data.europa.eu/930/>.\r\n@prefix healthdcatap: <http://healthdataportal.eu/ns/health#>.\r\n@prefix health-activity: <https://hdeu-dcat.data.health.europa.eu/resource/authority/health-activity/>.\r\n@prefix health-cat: <https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories/>.\r\n@prefix health-theme: <https://hdeu-dcat.data.health.europa.eu/resource/authority/health-theme/>.\r\n@prefix iana: <https://www.iana.org/assignments/media-types/>.\r\n@prefix lang: <http://publications.europa.eu/resource/authority/language/>.\r\n@prefix lcon: <http://www.w3.org/ns/locn#>.\r\n@prefix oa: <http://www.w3.org/ns/oa#>.\r\n@prefix odrl: <http://www.w3.org/ns/odrl/2/>.\r\n@prefix org: <http://www.w3.org/ns/org#>.\r\n@prefix owl: <http://www.w3.org/2002/07/owl#>.\r\n@prefix prov: <http://www.w3.org/ns/prov#>.\r\n@prefix publisher-type: <https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/>.\r\n@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>.\r\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>.\r\n@prefix schema: <http://schema.org/>.\r\n@prefix senias: <http://senias.de/ns/sis#>.\r\n@prefix sh: <http://www.w3.org/ns/shacl#>.\r\n@prefix skos: <http://www.w3.org/2004/02/skos/core#>.\r\n@prefix spdx: <http://spdx.org/rdf/terms#>.\r\n@prefix stat: <http://data.europa.eu/s1n/>.\r\n@prefix theme: <http://publications.europa.eu/resource/authority/data-theme/>.\r\n@prefix time: <http://www.w3.org/2006/time#>.\r\n@prefix vcard: <http://www.w3.org/2006/vcard/ns#>.\r\n@prefix wiki: <https://www.wikidata.org/wiki/>.\r\n@prefix xml: <http://www.w3.org/XML/1998/namespace>.\r\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.\r\n\r\naccess:NON_PUBLIC a dct:RightsStatement.\r\ntheme:HEAL a skos:Concept.\r\ndataset-type:ATTO_LEX a skos:Concept.\r\nfrequency:12HRS a dct:Frequency.\r\nfrequency:AS_NEEDED a dct:Frequency.\r\nhealth-cat:HGPD a skos:Concept.\r\n<https://health-data-itb.acceptance.data.health.europa.eu/> a eli:LegalResource.\r\n_:b1_b0 dcatap:applicableLegislation <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    healthdcatap:analytics _:b1_b1;\r\n    healthdcatap:hasStructuredData true;\r\n    healthdcatap:hasVariables _:b1_b2;\r\n    healthdcatap:hdab _:b1_b5;\r\n    healthdcatap:healthCategory health-cat:HGPD;\r\n    dct:accessRights access:NON_PUBLIC;\r\n    dct:description \"Test\"@en;\r\n    dct:identifier \"Test\"^^xsd:anyURI;\r\n    dct:provenance _:b1_b9;\r\n    dct:title \"Test\"@en;\r\n    dct:type dataset-type:ATTO_LEX;\r\n    a dcat:Dataset;\r\n    adms:sample _:b1_b10;\r\n    dcat:contactPoint _:b1_b11;\r\n    dcat:distribution _:b1_b12;\r\n    dcat:keyword \"Test\"@en;\r\n    dcat:theme theme:HEAL.\r\n_:b1_b1 dcatap:applicableLegislation <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    a dcat:Distribution;\r\n    dcat:accessURL <https://health-data-itb.acceptance.data.health.europa.eu/>.\r\n_:b1_b10 dcatap:applicableLegislation <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    a dcat:Distribution;\r\n    dcat:accessURL <https://health-data-itb.acceptance.data.health.europa.eu/>.\r\n_:b1_b11 a vcard:Kind;\r\n    vcard:hasURL <https://health-data-itb.acceptance.data.health.europa.eu/>.\r\n_:b1_b12 dcatap:applicableLegislation <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    a dcat:Distribution;\r\n    dcat:accessURL <https://health-data-itb.acceptance.data.health.europa.eu/>.\r\n_:b1_b2 dct:title \"Test\"@en;\r\n    a csvw:TableGroup;\r\n    csvw:table _:b1_b3.\r\n_:b1_b3 dct:title \"Test\"@en;\r\n    a csvw:Table;\r\n    csvw:column _:b1_b4;\r\n    csvw:url <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    dcat:keyword \"Test\"@en.\r\n_:b1_b4 dct:description \"Test\"@sk;\r\n    a csvw:Column;\r\n    csvw:datatype \"base64Binary\";\r\n    csvw:name \"Test\";\r\n    csvw:propertyUrl <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    csvw:title \"Test\"@sk.\r\n_:b1_b5 cv:contactPoint _:b1_b6;\r\n    dct:type publisher-type:national-authority;\r\n    a foaf:Agent;\r\n    foaf:name \"https://health-data-itb.acceptance.data.health.europa.eu/\"@en.\r\n_:b1_b6 cv:contactPage <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    cv:email \"d@d.com\";\r\n    cv:openingHours _:b1_b7;\r\n    cv:specialOpeningHoursSpecification _:b1_b8;\r\n    cv:telephone \"123456789\";\r\n    a cv:ContactPoint.\r\n_:b1_b7 cv:frequency frequency:12HRS;\r\n    dct:description \"Test\"@sl;\r\n    a time:TemporalEntity.\r\n_:b1_b8 cv:frequency frequency:AS_NEEDED;\r\n    dct:description \"Test\"@en;\r\n    a time:TemporalEntity.\r\n_:b1_b9 a dct:ProvenanceStatement;\r\n    rdfs:label \"Test\"@en.\r\n",
+							"options": {
+								"raw": {
+									"language": "text"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{nationalDispatcher_environment_url}}/national-dispatcher/datasets?itbId=Session ID (this is the itb test case session uuid)",
+							"host": [
+								"{{nationalDispatcher_environment_url}}"
+							],
+							"path": [
+								"national-dispatcher",
+								"datasets"
+							],
+							"query": [
+								{
+									"key": "itbId",
+									"value": "Session ID (this is the itb test case session uuid)"
+								}
+							]
+						},
+						"description": "This request sends a valid Dataset to National Dispatcher.\n\nNote: You will have to provide:\n\n- This request inherits its authorization from the parent folder. Update the parent Authorization Key (`X-API-Key`) to match the target National Dispatcher. The same key is used by all requests targeting National Dispatcher endpoints.\n    \n- The Session ID of the test case, in the query parameter. ( The Session ID can be retrieved at the initiation of the testcase in ITB. And is also displayed in a pop-up window during the initial stages of the test execution).\n    \n- A Dataset in the request body."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Dataset (Public Dataset)",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"content-type": true
+						}
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "text/turtle",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "@prefix access: <http://publications.europa.eu/resource/authority/access-right/>.\r\n@prefix adms: <http://www.w3.org/ns/adms#>.\r\n@prefix availability: <http://publications.europa.eu/resource/authority/planned-availability/>.\r\n@prefix cc: <http://creativecommons.org/ns#>.\r\n@prefix corp: <http://publications.europa.eu/resource/authority/corporate-body/>.\r\n@prefix country: <http://publications.europa.eu/resource/authority/country/>.\r\n@prefix csvw: <http://www.w3.org/ns/csvw#>.\r\n@prefix cv: <http://data.europa.eu/m8g/>.\r\n@prefix dataset-type: <http://publications.europa.eu/resource/authority/dataset-type/>.\r\n@prefix dc: <http://purl.org/dc/elements/1.1/>.\r\n@prefix dcat: <http://www.w3.org/ns/dcat#>.\r\n@prefix dcatap: <http://data.europa.eu/r5r/>.\r\n@prefix dct: <http://purl.org/dc/terms/>.\r\n@prefix dpv: <https://w3id.org/dpv#>.\r\n@prefix dpv-pd: <https://w3id.org/dpv/dpv-pd#>.\r\n@prefix dqv: <http://www.w3.org/ns/dqv#>.\r\n@prefix eli: <http://data.europa.eu/eli/ontology#>.\r\n@prefix ex: <http://example.com/>.\r\n@prefix file: <http://publications.europa.eu/resource/authority/file-type/>.\r\n@prefix foaf: <http://xmlns.com/foaf/0.1/>.\r\n@prefix frequency: <http://publications.europa.eu/resource/authority/frequency/>.\r\n@prefix geodcatap: <http://data.europa.eu/930/>.\r\n@prefix healthdcatap: <http://healthdataportal.eu/ns/health#>.\r\n@prefix health-activity: <https://hdeu-dcat.data.health.europa.eu/resource/authority/health-activity/>.\r\n@prefix health-cat: <https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories/>.\r\n@prefix health-theme: <https://hdeu-dcat.data.health.europa.eu/resource/authority/health-theme/>.\r\n@prefix iana: <https://www.iana.org/assignments/media-types/>.\r\n@prefix lang: <http://publications.europa.eu/resource/authority/language/>.\r\n@prefix lcon: <http://www.w3.org/ns/locn#>.\r\n@prefix oa: <http://www.w3.org/ns/oa#>.\r\n@prefix odrl: <http://www.w3.org/ns/odrl/2/>.\r\n@prefix org: <http://www.w3.org/ns/org#>.\r\n@prefix owl: <http://www.w3.org/2002/07/owl#>.\r\n@prefix prov: <http://www.w3.org/ns/prov#>.\r\n@prefix publisher-type: <https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/>.\r\n@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>.\r\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>.\r\n@prefix schema: <http://schema.org/>.\r\n@prefix senias: <http://senias.de/ns/sis#>.\r\n@prefix sh: <http://www.w3.org/ns/shacl#>.\r\n@prefix skos: <http://www.w3.org/2004/02/skos/core#>.\r\n@prefix spdx: <http://spdx.org/rdf/terms#>.\r\n@prefix stat: <http://data.europa.eu/s1n/>.\r\n@prefix theme: <http://publications.europa.eu/resource/authority/data-theme/>.\r\n@prefix time: <http://www.w3.org/2006/time#>.\r\n@prefix vcard: <http://www.w3.org/2006/vcard/ns#>.\r\n@prefix wiki: <https://www.wikidata.org/wiki/>.\r\n@prefix xml: <http://www.w3.org/XML/1998/namespace>.\r\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.\r\n\r\naccess:PUBLIC a dct:RightsStatement.\r\ntheme:HEAL a skos:Concept.\r\ndataset-type:ATTO_LEX a skos:Concept.\r\nfrequency:12HRS a dct:Frequency.\r\nfrequency:AS_NEEDED a dct:Frequency.\r\nhealth-cat:HGPD a skos:Concept.\r\n<https://health-data-itb.acceptance.data.health.europa.eu/> a eli:LegalResource.\r\n_:b3_b0 dcatap:applicableLegislation <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    healthdcatap:analytics _:b3_b1;\r\n    healthdcatap:hasStructuredData true;\r\n    healthdcatap:hasVariables _:b3_b2;\r\n    healthdcatap:hdab _:b3_b5;\r\n    healthdcatap:healthCategory health-cat:HGPD;\r\n    dct:accessRights access:PUBLIC;\r\n    dct:description \"Test\"@en;\r\n    dct:identifier \"Test\"^^xsd:anyURI;\r\n    dct:provenance _:b3_b9;\r\n    dct:title \"Test\"@en;\r\n    dct:type dataset-type:ATTO_LEX;\r\n    a dcat:Dataset;\r\n    adms:sample _:b3_b10;\r\n    dcat:contactPoint _:b3_b11;\r\n    dcat:distribution _:b3_b12;\r\n    dcat:keyword \"Test\"@en;\r\n    dcat:theme theme:HEAL.\r\n_:b3_b1 dcatap:applicableLegislation <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    a dcat:Distribution;\r\n    dcat:accessURL <https://health-data-itb.acceptance.data.health.europa.eu/>.\r\n_:b3_b10 dcatap:applicableLegislation <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    a dcat:Distribution;\r\n    dcat:accessURL <https://health-data-itb.acceptance.data.health.europa.eu/>.\r\n_:b3_b11 a vcard:Kind;\r\n    vcard:hasURL <https://health-data-itb.acceptance.data.health.europa.eu/>.\r\n_:b3_b12 dcatap:applicableLegislation <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    a dcat:Distribution;\r\n    dcat:accessURL <https://health-data-itb.acceptance.data.health.europa.eu/>.\r\n_:b3_b2 dct:title \"Test\"@en;\r\n    a csvw:TableGroup;\r\n    csvw:table _:b3_b3.\r\n_:b3_b3 dct:title \"Test\"@en;\r\n    a csvw:Table;\r\n    csvw:column _:b3_b4;\r\n    csvw:url <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    dcat:keyword \"Test\"@en.\r\n_:b3_b4 dct:description \"Test\"@sk;\r\n    a csvw:Column;\r\n    csvw:datatype \"base64Binary\";\r\n    csvw:name \"Test\";\r\n    csvw:propertyUrl <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    csvw:title \"Test\"@sk.\r\n_:b3_b5 cv:contactPoint _:b3_b6;\r\n    dct:type publisher-type:national-authority;\r\n    a foaf:Agent;\r\n    foaf:name \"https://health-data-itb.acceptance.data.health.europa.eu/\"@en.\r\n_:b3_b6 cv:contactPage <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    cv:email \"d@d.com\";\r\n    cv:openingHours _:b3_b7;\r\n    cv:specialOpeningHoursSpecification _:b3_b8;\r\n    cv:telephone \"123456789\";\r\n    a cv:ContactPoint.\r\n_:b3_b7 cv:frequency frequency:12HRS;\r\n    dct:description \"Test\"@sl;\r\n    a time:TemporalEntity.\r\n_:b3_b8 cv:frequency frequency:AS_NEEDED;\r\n    dct:description \"Test\"@en;\r\n    a time:TemporalEntity.\r\n_:b3_b9 a dct:ProvenanceStatement;\r\n    rdfs:label \"Test\"@en.\r\n",
+							"options": {
+								"raw": {
+									"language": "text"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{nationalDispatcher_environment_url}}/national-dispatcher/datasets?itbId=Session ID (this is the itb test case session uuid)",
+							"host": [
+								"{{nationalDispatcher_environment_url}}"
+							],
+							"path": [
+								"national-dispatcher",
+								"datasets"
+							],
+							"query": [
+								{
+									"key": "itbId",
+									"value": "Session ID (this is the itb test case session uuid)"
+								}
+							]
+						},
+						"description": "This request sends a valid Dataset to National Dispatcher.\n\nNote: You will have to provide:\n\n- This request inherits its authorization from the parent folder. Update the parent Authorization Key (`X-API-Key`) to match the target National Dispatcher. The same key is used by all requests targeting National Dispatcher endpoints.\n    \n- The Session ID of the test case, in the query parameter. ( The Session ID can be retrieved at the initiation of the testcase in ITB. And is also displayed in a pop-up window during the initial stages of the test execution).\n    \n- A Dataset in the request body."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Dataset (Restricted Dataset)",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"content-type": true
+						}
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "text/turtle",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "@prefix access: <http://publications.europa.eu/resource/authority/access-right/>.\r\n@prefix adms: <http://www.w3.org/ns/adms#>.\r\n@prefix availability: <http://publications.europa.eu/resource/authority/planned-availability/>.\r\n@prefix cc: <http://creativecommons.org/ns#>.\r\n@prefix corp: <http://publications.europa.eu/resource/authority/corporate-body/>.\r\n@prefix country: <http://publications.europa.eu/resource/authority/country/>.\r\n@prefix csvw: <http://www.w3.org/ns/csvw#>.\r\n@prefix cv: <http://data.europa.eu/m8g/>.\r\n@prefix dataset-type: <http://publications.europa.eu/resource/authority/dataset-type/>.\r\n@prefix dc: <http://purl.org/dc/elements/1.1/>.\r\n@prefix dcat: <http://www.w3.org/ns/dcat#>.\r\n@prefix dcatap: <http://data.europa.eu/r5r/>.\r\n@prefix dct: <http://purl.org/dc/terms/>.\r\n@prefix dpv: <https://w3id.org/dpv#>.\r\n@prefix dpv-pd: <https://w3id.org/dpv/dpv-pd#>.\r\n@prefix dqv: <http://www.w3.org/ns/dqv#>.\r\n@prefix eli: <http://data.europa.eu/eli/ontology#>.\r\n@prefix ex: <http://example.com/>.\r\n@prefix file: <http://publications.europa.eu/resource/authority/file-type/>.\r\n@prefix foaf: <http://xmlns.com/foaf/0.1/>.\r\n@prefix frequency: <http://publications.europa.eu/resource/authority/frequency/>.\r\n@prefix geodcatap: <http://data.europa.eu/930/>.\r\n@prefix healthdcatap: <http://healthdataportal.eu/ns/health#>.\r\n@prefix health-activity: <https://hdeu-dcat.data.health.europa.eu/resource/authority/health-activity/>.\r\n@prefix health-cat: <https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories/>.\r\n@prefix health-theme: <https://hdeu-dcat.data.health.europa.eu/resource/authority/health-theme/>.\r\n@prefix iana: <https://www.iana.org/assignments/media-types/>.\r\n@prefix lang: <http://publications.europa.eu/resource/authority/language/>.\r\n@prefix lcon: <http://www.w3.org/ns/locn#>.\r\n@prefix oa: <http://www.w3.org/ns/oa#>.\r\n@prefix odrl: <http://www.w3.org/ns/odrl/2/>.\r\n@prefix org: <http://www.w3.org/ns/org#>.\r\n@prefix owl: <http://www.w3.org/2002/07/owl#>.\r\n@prefix prov: <http://www.w3.org/ns/prov#>.\r\n@prefix publisher-type: <https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/>.\r\n@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>.\r\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>.\r\n@prefix schema: <http://schema.org/>.\r\n@prefix senias: <http://senias.de/ns/sis#>.\r\n@prefix sh: <http://www.w3.org/ns/shacl#>.\r\n@prefix skos: <http://www.w3.org/2004/02/skos/core#>.\r\n@prefix spdx: <http://spdx.org/rdf/terms#>.\r\n@prefix stat: <http://data.europa.eu/s1n/>.\r\n@prefix theme: <http://publications.europa.eu/resource/authority/data-theme/>.\r\n@prefix time: <http://www.w3.org/2006/time#>.\r\n@prefix vcard: <http://www.w3.org/2006/vcard/ns#>.\r\n@prefix wiki: <https://www.wikidata.org/wiki/>.\r\n@prefix xml: <http://www.w3.org/XML/1998/namespace>.\r\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.\r\n\r\naccess:RESTRICTED a dct:RightsStatement.\r\ntheme:HEAL a skos:Concept.\r\ndataset-type:ATTO_LEX a skos:Concept.\r\nfrequency:12HRS a dct:Frequency.\r\nfrequency:AS_NEEDED a dct:Frequency.\r\nhealth-cat:HGPD a skos:Concept.\r\n<https://health-data-itb.acceptance.data.health.europa.eu/> a eli:LegalResource.\r\n_:b6_b0 dcatap:applicableLegislation <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    healthdcatap:analytics _:b6_b1;\r\n    healthdcatap:hasStructuredData true;\r\n    healthdcatap:hasVariables _:b6_b2;\r\n    healthdcatap:hdab _:b6_b5;\r\n    healthdcatap:healthCategory health-cat:HGPD;\r\n    dct:accessRights access:RESTRICTED;\r\n    dct:description \"Test\"@en;\r\n    dct:identifier \"Test\"^^xsd:anyURI;\r\n    dct:provenance _:b6_b9;\r\n    dct:title \"Test\"@en;\r\n    dct:type dataset-type:ATTO_LEX;\r\n    a dcat:Dataset;\r\n    adms:sample _:b6_b10;\r\n    dcat:contactPoint _:b6_b11;\r\n    dcat:distribution _:b6_b12;\r\n    dcat:keyword \"Test\"@en;\r\n    dcat:theme theme:HEAL.\r\n_:b6_b1 dcatap:applicableLegislation <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    a dcat:Distribution;\r\n    dcat:accessURL <https://health-data-itb.acceptance.data.health.europa.eu/>.\r\n_:b6_b10 dcatap:applicableLegislation <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    a dcat:Distribution;\r\n    dcat:accessURL <https://health-data-itb.acceptance.data.health.europa.eu/>.\r\n_:b6_b11 a vcard:Kind;\r\n    vcard:hasURL <https://health-data-itb.acceptance.data.health.europa.eu/>.\r\n_:b6_b12 dcatap:applicableLegislation <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    a dcat:Distribution;\r\n    dcat:accessURL <https://health-data-itb.acceptance.data.health.europa.eu/>.\r\n_:b6_b2 dct:title \"Test\"@en;\r\n    a csvw:TableGroup;\r\n    csvw:table _:b6_b3.\r\n_:b6_b3 dct:title \"Test\"@en;\r\n    a csvw:Table;\r\n    csvw:column _:b6_b4;\r\n    csvw:url <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    dcat:keyword \"Test\"@en.\r\n_:b6_b4 dct:description \"Test\"@sk;\r\n    a csvw:Column;\r\n    csvw:datatype \"base64Binary\";\r\n    csvw:name \"Test\";\r\n    csvw:propertyUrl <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    csvw:title \"Test\"@sk.\r\n_:b6_b5 cv:contactPoint _:b6_b6;\r\n    dct:type publisher-type:national-authority;\r\n    a foaf:Agent;\r\n    foaf:name \"https://health-data-itb.acceptance.data.health.europa.eu/\"@en.\r\n_:b6_b6 cv:contactPage <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    cv:email \"d@d.com\";\r\n    cv:openingHours _:b6_b7;\r\n    cv:specialOpeningHoursSpecification _:b6_b8;\r\n    cv:telephone \"123456789\";\r\n    a cv:ContactPoint.\r\n_:b6_b7 cv:frequency frequency:12HRS;\r\n    dct:description \"Test\"@sl;\r\n    a time:TemporalEntity.\r\n_:b6_b8 cv:frequency frequency:AS_NEEDED;\r\n    dct:description \"Test\"@en;\r\n    a time:TemporalEntity.\r\n_:b6_b9 a dct:ProvenanceStatement;\r\n    rdfs:label \"Test\"@en.\r\n",
+							"options": {
+								"raw": {
+									"language": "text"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{nationalDispatcher_environment_url}}/national-dispatcher/datasets?itbId=Session ID (this is the itb test case session uuid)",
+							"host": [
+								"{{nationalDispatcher_environment_url}}"
+							],
+							"path": [
+								"national-dispatcher",
+								"datasets"
+							],
+							"query": [
+								{
+									"key": "itbId",
+									"value": "Session ID (this is the itb test case session uuid)"
+								}
+							]
+						},
+						"description": "This request sends a valid Dataset to National Dispatcher.\n\nNote: You will have to provide:\n\n- This request inherits its authorization from the parent folder. Update the parent Authorization Key (`X-API-Key`) to match the target National Dispatcher. The same key is used by all requests targeting National Dispatcher endpoints.\n    \n- The Session ID of the test case, in the query parameter. ( The Session ID can be retrieved at the initiation of the testcase in ITB. And is also displayed in a pop-up window during the initial stages of the test execution).\n    \n- A Dataset in the request body."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Invalid Dataset",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"content-type": true
+						}
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "text/turtle",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "@prefix dct: <http://purl.org/dc/terms/>.\r\n@prefix foaf: <http://xmlns.com/foaf/0.1/>.\r\n@prefix prov: <http://www.w3.org/ns/prov#>.\r\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>.\r\n@prefix vcard: <http://www.w3.org/2006/vcard/ns#>.\r\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.\r\n@prefix skos: <http://www.w3.org/2004/02/skos/core#>.\r\n@prefix n0: <http://ehelse.healthdataportal.eu/analytics/>.\r\n@prefix he: <http://healthdataportal.eu/ns/health#>.\r\n@prefix r5r: <http://data.europa.eu/r5r/>.\r\n@prefix n1: <http://data.europa.eu/eli/reg/2022/868/>.\r\n@prefix fil: <http://publications.europa.eu/resource/authority/file-type/>.\r\n@prefix d: <http://www.w3.org/ns/dcat#>.\r\n@prefix text: <http://www.iana.org/assignments/media-types/text/>.\r\n@prefix d0: <http://ehelse.healthdataportal.eu/dataset/>.\r\n@prefix locn: <http://www.w3.org/ns/locn#>.\r\n@prefix h: <http://13.81.34.152:1101/resource/authority/healthcategories/>.\r\n@prefix wiki: <https://www.wikidata.org/wiki/>.\r\n@prefix pub: <http://healthdataportal.eu/resource/authority/publisher-type/>.\r\n@prefix n2: <http://publications.europa.eu/resource/authority/access-right/>.\r\n@prefix fre: <http://publications.europa.eu/resource/authority/frequency/>.\r\n@prefix c: <http://ehelse.healthdataportal.eu/catalog/>.\r\n@prefix n3: <https://doi.org/10.1136/>.\r\n@prefix n4: <https://doi.org/10.1186/>.\r\n@prefix l: <http://publications.europa.eu/resource/authority/language/>.\r\n@prefix d1: <https://fair.healthdata.be/dataset/>.\r\n@prefix cou: <http://publications.europa.eu/resource/authority/country/>.\r\n@prefix d2: <http://publications.europa.eu/resource/authority/dataset-type/>.\r\n@prefix n5: <http://www.w3.org/ns/adms#>.\r\n@prefix s: <http://ehelse.healthdataportal.eu/sample/>.\r\n@prefix dis: <http://ehelse.healthdataportal.eu/distribution/>.\r\n@prefix d3: <http://fdp2.healthdataportal.eu/dataset/>.\r\n@prefix sci: <https://sciensano.service-now.com/>.\r\n@prefix d4: <http://publications.europa.eu/resource/authority/data-theme/>.\r\n@prefix dqv: <http://www.w3.org/ns/dqv#>.\r\n@prefix o: <http://www.w3.org/ns/oa#>.\r\n@prefix n6: <https://certificates.theodi.org/en/datasets/393/>.\r\n@prefix d5: <https://certificates.theodi.org/en/datasets/>.\r\n@prefix pro: <https://www.sciensano.be/en/projects/>.\r\n@prefix dpv: <https://w3id.org/dpv#>.\r\n@prefix dp: <https://w3id.org/dpv/dpv-pd#>.\r\n@prefix www: <https://www.hda.belgium.be/>.\r\n@prefix wwwDummy: <https://www.dummy.com/>.\r\n@prefix csvw: <http://www.w3.org/ns/csvw#>.\r\n@prefix Cbe: <https://org.belgif.be/id/CbeRegisteredEntity/>.\r\n@prefix Res: <https://inspire.ec.europa.eu/metadata-codelist/ResponsiblePartyRole/>.\r\n@prefix rel: <http://www.iana.org/assignments/relation/>.\r\n@prefix fr: <https://www.ehealth.fgov.be/ehealthplatform/fr/>.\r\n@prefix res: <http://dbpedia.org/resource/>.\r\n@prefix peo: <https://www.sciensano.be/fr/people/>.\r\n@prefix eli: <http://data.europa.eu/eli/ontology#>.\r\n\r\nn0:47f55653-a151-48c1-8d90-940561da6e57\r\n    a d:Distribution;\r\n    r5r:applicableLegislation n1:oj;\r\n    #Value does not have shape :FileTypeRestriction Location:[Focus node] - [http://ehelse.healthdataportal.eu/distribution/13a3851d-6cdf-4570-a7f0-7f03015d1925] - [Result path] - [http://purl.org/dc/terms/format]Test:[Value] - [http://publications.europa.eu/resource/authority/file-type/CSV]\r\n\t#Value must be an instance of dcterms:MediaTypeOrExtent\t\r\n\tdct:format fil:CSV;\r\n    dct:isPartOf <internal:temporaryDatasetURI>;\r\n    dct:license <http://rdflicense.appspot.com/rdflicense/cc-by-nc-nd3.0>;\r\n    dct:issued \"2024-06-03T08:51:00.000Z\"^^xsd:dateTime;\r\n    dct:modified \"2024-06-04T18:00:00.000Z\"^^xsd:dateTime;\r\n\td:accessURL wwwDummy:;\r\n    dct:rights\r\n            [\r\n                a dct:RightsStatement;\r\n                rdfs:label\r\n                    \"_g_L123C7733\"@en, \"_g_L202C11377\"@en,\r\n                    \"internalURI:wasGeneratedBy0\"@en\r\n            ];\r\n    dct:title\r\n        \"Technical report number of unique study subjects available by environment for project HDBP0250\"@en;\r\n    d:downloadURL\r\n        <https://fair.healthdata.be/sites/default/files/distribution/d43a158e-7d13-4660-bbc3-9d3f8d5501e5/Technical_report_number_of_unique_study_subjects_available_by_environment_for_project_HDBP0250.csv>;\r\n    #Value must be an instance of dcterms:MediaType\r\n\td:mediaType text:csv.\r\nd0:32987e34-3f23-4e14-b7a3-8a884eb79e51\r\n    a d:Dataset, d:Resource;\r\n    r5r:applicableLegislation n1:oj;\r\n    he:analytics n0:47f55653-a151-48c1-8d90-940561da6e57;\r\n    he:hasCodeValues <internalURI:hasCodeValues0>, <internalURI:hasCodeValues1>;\r\n    he:hasCodingSystem\r\n    <internalURI:hasCodingSystem0>, <internalURI:hasCodingSystem1>;\r\n    he:hdab\r\n            [\r\n                a foaf:Organization;\r\n                locn:address\r\n                        [\r\n                            a locn:Address;\r\n                            locn:adminUnitL1\r\n                                \"http://publications.europa.eu/resource/authority/country/BEL\";\r\n                            locn:fullAddress \"Galileelaan 5, Bus 2\";\r\n                            locn:postCode \"1210\";\r\n                            locn:postName \"Saint-Josse-ten-Noode\"\r\n                        ];\r\n                foaf:homepage <https://www.hda.belgium.be>;\r\n                foaf:mbox <mailto:info@hda.fgov.be>;\r\n                foaf:name \"Belgian Health Data Agency\"\r\n            ];\r\n    # Fixed with including external shapes of health categories on the test env\r\n    he:numberOfRecords \"124866488\"^^xsd:nonNegativeInteger;\r\n    he:numberOfUniqueIndividuals \"8914722\"^^xsd:nonNegativeInteger;\r\n    he:populationCoverage\r\n        \"The population targeted by the LINK-VACC project comprises all individuals in Belgium who have received a COVID-19 vaccine, undergone testing for COVID-19, or have been hospitalized with a confirmed diagnosis of COVID-19. The project also considers healthcare professionals and the general Belgian population for understanding vaccination coverage and effectiveness, especially among those with comorbidities and varying socio-economic backgrounds.\"@en;\r\n    he:publisherNote\r\n        \"Sciensano is a research institute and the national public health institute of Belgium. It is a so-called federal scientific institution that operates under the authority of the federal minister of Public Health and the federal minister of Agriculture of Belgium\"@en;\r\n    he:publisherType pub:nationalPublicHealthInstitute;\r\n    he:retentionPeriod\r\n            [\r\n                a dct:PeriodOfTime;\r\n                rdfs:comment \"As stated in the CSI deliberation\"@en;\r\n                d:endDate \"2034-12-31\"^^xsd:date;\r\n                d:startDate \"2020-03-01\"^^xsd:date\r\n            ];\r\n    #Value does not have shape :AccessRightRestriction. Location: [Focus node] - [http://ehelse.healthdataportal.eu/dataset/32987e34-3f23-4e14-b7a3-8a884eb79e51] - [Result path] - [http://purl.org/dc/terms/accessRights] Test: [Value] - [http://publications.europa.eu/resource/authority/access-right/NON_PUBLIC].\r\n\tdct:accessRights n2:NON_PUBLIC;\r\n    #Value must be an instance of dcterms:Frequency + Value does not have node kind IRI\t\r\n\tdct:accrualPeriodicity fre:DAILY;\r\n    dct:alternative \"LINK-VACC\"@en;\r\n    dct:conformsTo wiki:Q19597236;\r\n    dct:creator <internalURI:creator0>;\r\n    dct:description\r\n        \"The LINK-VACC project links selected variables from existing registries for COVID-19 vaccine surveillance, in order to ensure the monitoring of COVID- 19 vaccines in the phase following their marketing authorization (post-authorization surveillance). This includes the measurement of uptake and coverage of the vaccination, the estimation of vaccine effectiveness, and continuous monitoring of the vaccine\\u2019s safety. For these purposes, existing pseudonymized data on COVID-19 laboratory test results, hospitalized COVID-19 patients, COVID-19 vaccinations, underlying health problems, socio-demographic and -economic factors, and healthcare worker status are linked. | Funding: The project is funded by the Belgian Federal Authorities | Geo coverage: Nuts 3 | Target population: General population | Personal identifier: National identifier | Level of aggregation: Individual | Linkage possible: Yes | Regulations for data sharing: External investigators with a request for selected data should fill in the data request form (https://epistat.wiv-isp.be/datarequest). Depending on the type of desired data (anonymous or pseudonymized), the provision of data will have to be assessed by the Belgian Information Security Committee Social Security & Health based on legal and ethical regulations, and is outlined in a data transfer agreement with the data owner (Sciensano).\"@en;\r\n    dct:identifier\r\n        \"http://fdp2.healthdataportal.eu/dataset/8bb235c9-7bcd-4290-a188-49fe33c2171d\"^^xsd:anyURI;\r\n    dct:isPartOf c:1b0546d1-8c9f-4499-82f9-52bbc759e4ad;\r\n    dct:isReferencedBy n3:jech-2023-220751, n4:s13690-021-00709-x;\r\n    dct:issued \"2023-01-20T08:51:00.000Z\"^^xsd:dateTime;\r\n    dct:language l:ENG, l:FRA, l:NLD;\r\n    dct:modified \"2024-12-31T18:00:00.000Z\"^^xsd:dateTime;\r\n    dct:provenance\r\n            [\r\n                a dct:ProvenanceStatement;\r\n                rdfs:label\r\n                    \"The data for the LINK-VACC project is sourced from several existing databases, including Vaccinnet+, HealthData COVID-19 database (Contact tracing and Clinic database), CoBRHA, STATBEL, and the AIM database. These databases collectively provide comprehensive demographic, clinical, and socio-economic data relevant to the project's objectives\"@en\r\n            ];\r\n    dct:publisher\r\n            [\r\n                a foaf:Agent, foaf:Organization;\r\n                foaf:homepage <https://sciensano.be>;\r\n                foaf:mbox <mailto:info@sciensano.be>;\r\n                foaf:name \"Sciensano\"\r\n            ];\r\n    dct:relation d0:32987e34-3f23-4e14-b7a3-8a884eb79e51;\r\n\t#The range validation is enabled and all datasets refered as source should be fully described...\r\n#    dct:source\r\n#        d1:6777a689-7fd7-49a0-adc7-d28fef161843,\r\n#        d1:e703dd1e-0bca-438d-a7cb-d3429dc6d118;\r\n\r\n#Value must be an instance of dcterms:Location    \r\n#\tdct:spatial cou:BEL;\r\n\tdct:spatial cou:BEL;\r\n\t# [\r\n\t\t# a dct:Location ;\r\n\t\t# rdfs:label \"Belgium\"@en ;\r\n\t\t# #owl:sameAs <http://publications.europa.eu/resource/authority/country/BEL>\r\n\t\t# owl:sameAs cou:BEL;\r\n\t\t\r\n\t# ] ;\r\n    dct:temporal\r\n            [\r\n                a dct:PeriodOfTime;\r\n                d:endDate \"2024-12-31\"^^xsd:date;\r\n                d:startDate \"2020-03-01\"^^xsd:date\r\n            ];\r\n    dct:title \"[Adapted] Bill Test catalog not found\"@en;\r\n    #Value must be an instance of skos:Concept\r\n\t#dct:type d2:PERSONAL_DATA;\t\r\n\tdct:type [ a skos:Concept ; skos:prefLabel \"Personal Data\"@en ; skos:inScheme d2:PERSONAL_DATA ] ;\r\n    n5:identifier <internalURI:admsIdentifier0>;\r\n    n5:sample\r\n        s:79a2e640-9c10-4caf-8d9c-b4980434f1d0,\r\n        s:fe921169-4619-4386-8bfe-60ea131dbe96;\r\n    n5:versionNotes \"Dataset continuously updated\"@en;\r\n    d:contactPoint <internalURI:contactPoint0>;\r\n    d:distribution dis:13a3851d-6cdf-4570-a7f0-7f03015d1925;\r\n    d:hasVersion d3:8bb235c9-7bcd-4290-a188-49fe33c2170c;\r\n    d:keyword\r\n        \"COVID-19\"@en, \"Data linkage\"@en, \"Post-market authorization\"@en,\r\n        \"Public health surveillance\"@en, \"SARS-CoV-2\"@en, \"Surveillance\"@en,\r\n        \"Vaccination\"@en, \"Vaccine\"@en, \"Vaccine effectiveness\"@en,\r\n        \"corona virus\"@en;\r\n\t#Value must be an instance of foaf:Document. Location: [Focus node] - [http://ehelse.healthdataportal.eu/dataset/32987e34-3f23-4e14-b7a3-8a884eb79e51] - [Result path] - [http://www.w3.org/ns/dcat#landingPage] Test: [Value] - [https://sciensano.service-now.com/sp].\r\n    #d:landingPage sci:sp;\r\n\td:landingPage [\r\n        a foaf:Document ;\r\n        rdfs:label \"Landing Page for Sciensano\"@en ;\r\n        foaf:homepage sci:sp\r\n    ];\r\n #   d:qualifiedRelation\r\n #       <internalURI:qualifiedRelation0>, <internalURI:qualifiedRelation1>,\r\n #       <internalURI:qualifiedRelation2>, <internalURI:qualifiedRelation3>,\r\n #       <internalURI:qualifiedRelation4>;\r\n    d:spatialResolutionInMeters \"10\"^^xsd:decimal;\r\n    d:temporalResolution \"P1D\"^^xsd:duration;\r\n\t#Value must be an instance of skos:Concept. Location: [Focus node] - [http://ehelse.healthdataportal.eu/dataset/32987e34-3f23-4e14-b7a3-8a884eb79e51] - [Result path] - [http://www.w3.org/ns/dcat#theme] - Test: [Value] - [http://publications.europa.eu/resource/authority/data-theme/HEAL].\r\n\td:theme d4:HEAL;\t\t    \r\n    d:version \"Project HDBP0250\";\r\n    dqv:hasQualityAnnotation\r\n            [\r\n                a dqv:QualityCertificate;\r\n                o:hasBody n6:certificate;\r\n                o:hasTarget d5:393;\r\n                o:motivatedBy dqv:qualityAssessment\r\n            ];\r\n    prov:qualifiedAttribution <internalURI:qualifiedAttribution0>;\r\n    prov:wasGeneratedBy <internalURI:wasGeneratedBy0>;\r\n\t#Value must be an instance of foaf:Document\r\n    #foaf:page  pro:linking-registers-covid-19-vaccine-surveillance;\r\n\tfoaf:page [\r\n        a foaf:Document ;\r\n        rdfs:label \"Landing Page for Sciensano\"@en ;\r\n        foaf:homepage pro:linking-registers-covid-19-vaccine-surveillance\r\n    ];\r\n    dpv:hasLegalBasis <internalURI:hasLegalBasis0>;\r\n    dpv:hasPersonalData\r\n    dp:Age, dp:Gender, dp:HealthRecord, dp:Location, dp:Nationality;\r\n    dpv:hasPurpose\r\n            [\r\n                a dpv:Purpose;\r\n                dct:description\r\n                    \"The primary objective of Sciensano's LINK-VACC project is to monitor COVID-19 vaccines post-authorization and evaluate the public health value of prioritizing vaccination for people with comorbidities. This involves assessing the vaccines' effectiveness and safety in the broader population context, beyond the limited scope of clinical trials, and determining future vaccination policies in public health emergencies such as epidemics or pandemics\"@en\r\n            ].\r\nl:ENG a dct:LinguisticSystem .\r\nl:FRA a dct:LinguisticSystem .\r\nl:NLD a dct:LinguisticSystem .\r\ntext:csv a dct:MediaType .\r\nfre:DAILY a dct:Frequency .\r\ncou:BEL a dct:Location .\r\nfil:CSV a dct:MediaTypeOrExtent .\t\t  \r\nn2:NON_PUBLIC a dct:RightsStatement .\r\n \r\n\r\n\r\n# Value must be an instance of dcterms:Standard\r\nwiki:Q19597236\r\n    a dct:Standard ;\r\n    rdfs:label \"Fast Healthcare Interoperability Resources\"@en .\r\n# Value must be an instance of eli:LegalResource\r\nn1:oj\r\n    a eli:LegalResource ;\r\n    rdfs:label \"Regulation (EU) 2022/868 of the European Parliament and of the Council of 30 May 2022 on European data governance and amending Regulation (EU) 2018/1724 (Data Governance Act) (Text with EEA relevance)\"@en .\r\n#Value must be an instance of dcterms:LicenseDocument\r\n<http://rdflicense.appspot.com/rdflicense/cc-by-nc-nd3.0>\r\n    a dct:LicenseDocument ;\r\n    rdfs:label \"Creative Commons Attribution-NonCommercial-NoDerivatives 3.0 Unported License\"@en .\t\r\ndis:13a3851d-6cdf-4570-a7f0-7f03015d1925\r\n    a d:Distribution;\r\n    dct:description\r\n        \"Belgian Health Data Agency  For better Healthcare, Research & Policy Making\"@en;\r\n    #Value does not have shape :FileTypeRestriction Location:[Focus node] - [http://ehelse.healthdataportal.eu/distribution/13a3851d-6cdf-4570-a7f0-7f03015d1925] - [Result path] - [http://purl.org/dc/terms/format]Test:[Value] - [http://publications.europa.eu/resource/authority/file-type/CSV]\r\n\t#dct:format fil:CSV;\r\n\tdct:format fil:CSV;\r\n    dct:issued \"2024-06-03T08:51:00.000Z\"^^xsd:dateTime;\r\n    dct:modified \"2024-06-04T18:00:00.000Z\"^^xsd:dateTime;\t\r\n    dct:isPartOf d0:32987e34-3f23-4e14-b7a3-8a884eb79e51;\r\n    dct:license <http://rdflicense.appspot.com/rdflicense/cc-by-nc-nd3.0>;\r\n    dct:rights\r\n            [\r\n                a dct:RightsStatement;\r\n                rdfs:label\r\n                    \"Access to data is conditional on the issuance of a permit by the HDAB after submission of a data request application (English)\"@en\r\n            ];\r\n    dct:title \"Belgian Health Data Agency\"@en;\r\n    d:accessURL www:;\r\n    d:byteSize \"80000\"^^xsd:decimal;\r\n\t#Property needs to have at least 1 value Location:[Focus node] - [http://ehelse.healthdataportal.eu/distribution/13a3851d-6cdf-4570-a7f0-7f03015d1925] - [Result path] - [http://data.europa.eu/r5r/applicableLegislation]\r\n\tr5r:applicableLegislation n1:oj.\r\ns:79a2e640-9c10-4caf-8d9c-b4980434f1d0\r\n    a d:Distribution;\r\n    dct:issued \"2024-06-03T08:51:00.000Z\"^^xsd:dateTime;\r\n    dct:modified \"2024-06-04T18:00:00.000Z\"^^xsd:dateTime;\t\r\n\td:accessURL wwwDummy:;\r\n    dct:isPartOf <internal:temporaryDatasetURI>;\r\n    dct:license <http://rdflicense.appspot.com/rdflicense/cc-by-nc-nd3.0>;\r\n    dct:title \"ID_TU_STATBEL_POP\"@en;\r\n\t#Property needs to have at least 1 value. Location: [Focus node] - [http://ehelse.healthdataportal.eu/sample/79a2e640-9c10-4caf-8d9c-b4980434f1d0] - [Result path] - [http://data.europa.eu/r5r/applicableLegislation].\t\r\n\tr5r:applicableLegislation n1:oj.\r\ns:fe921169-4619-4386-8bfe-60ea131dbe96\r\n    a d:Distribution;\r\n    dct:isPartOf <internal:temporaryDatasetURI>;\r\n\t#Value must be an instance of dcterms:LinguisticSystem & Value does not have node kind IRI\r\n    #dct:language l:ENG;\r\n\tdct:language l:ENG;\t\r\n    dct:license <http://rdflicense.appspot.com/rdflicense/cc-by-nc-nd3.0>;\r\n    dct:issued \"2024-06-03T08:51:00.000Z\"^^xsd:dateTime;\r\n    dct:modified \"2024-06-04T18:00:00.000Z\"^^xsd:dateTime;\r\n\td:accessURL wwwDummy:;\t\r\n    dct:rights\r\n            [\r\n                a dct:RightsStatement;\r\n                rdfs:label\r\n                    \"_g_L123C7733\"@en, \"_g_L202C11377\"@en,\r\n                    \"internalURI:wasGeneratedBy0\"@en\r\n            ];\r\n    dct:title\r\n    \"Proxy data generating for the EHDS2 Pilot project Sciensano Use Case\"@en;\r\n    d:downloadURL\r\n        <https://github.com/CAVDgit/EHDS2_UC_Sciensano/blob/main/use_case_1_synthetic_data_10K_individuals.csv>;\r\n\t#Value must be an instance of dcterms:MediaType Location:[Focus node] - [http://ehelse.healthdataportal.eu/analytics/47f55653-a151-48c1-8d90-940561da6e57] - [Result path] - [http://www.w3.org/ns/dcat#mediaType]Test:[Value] - [http://www.iana.org/assignments/media-types/text/csv]\r\n    #d:mediaType text:csv.\r\n\td:mediaType text:csv;\r\n\tr5r:applicableLegislation n1:oj.\r\n<https://github.com/CAVDgit/EHDS2_UC_Sciensano/blob/main/use_case_1_synthetic_data_10K_individuals.csv>\r\na csvw:TableGroup; csvw:table <internalURI:sampleTable0>.\r\n<internalURI:admsIdentifier0>\r\n    a n5:Identifier;\r\n    skos:notation\r\n        \"https://www.healthinformationportal.eu/health-information-sources/linking-registers-covid-19-vaccine-surveillance\"^^xsd:anyURI;\r\n    n5:schemaAgency \"Health Information Portal\".\r\n<internalURI:codeValuesSystem0>\r\n    a skos:Concept;\r\n    dct:identifier \"https://www.wikidata.org/wiki/Property:P494\"^^xsd:anyURI;\r\n    skos:definition\r\n        \"ICD-10 is a medical classification list by the World Health Organisation.\"@en;\r\n    skos:notation \"ICD-10\";\r\n    skos:prefLabel\r\n    \"International Classification of Diseases, 10th Revision (ICD-10)\"@en;\r\n    d:version \"Version:2019\".\r\n<internalURI:contactPoint0>\r\n\t#Value must be an instance of vcard:Kind. Location: [Focus node] - [http://ehelse.healthdataportal.eu/dataset/32987e34-3f23-4e14-b7a3-8a884eb79e51] - [Result path] - [http://www.w3.org/ns/dcat#contactPoint] Test: [Value] - [internalURI].\r\n    #a vcard:Organization;\r\n\ta vcard:Organization, vcard:Kind;\r\n    vcard:fn \"Sciensano\";\r\n    vcard:hasEmail <mailto:covacsurv@sciensano.be>;\r\n    vcard:hasURL <https://sciensano.be>;\r\n    vcard:organisationName \"Sciensano\";\r\n    vcard:organisationUnit \"Health Information\".\r\n<internalURI:creator0>\r\n    #Value must be an instance of foaf:Agent\r\n\ta foaf:Agent;\r\n    foaf:homepage Cbe:0693876830;\r\n    foaf:mbox <mailto:info@sciensano.be>;\r\n    foaf:name \"Sciensano\".\r\n<internalURI:hasCodeValues0>\r\n    a skos:Concept;\r\n    dct:identifier \"https://icd.who.int/browse10/2019/en#/Y59.0\"^^xsd:anyURI;\r\n    skos:definition \"Viral vaccines\"@en;\r\n    skos:hasTopConcept <https://www.wikidata.org/wiki/Property:P494>;\r\n    skos:notation \"Y59.0\";\r\n    skos:prefLabel \"Viral vaccines\"@en.\r\n<internalURI:hasCodeValues1>\r\n    a skos:Concept;\r\n    dct:identifier \"https://icd.who.int/browse10/2019/en#/U07.1\"^^xsd:anyURI;\r\n    skos:definition \"COVID-19, virus identified\"@en;\r\n    skos:hasTopConcept <https://www.wikidata.org/wiki/Property:P494>;\r\n    skos:notation \"U07.1\";\r\n    skos:prefLabel \"COVID-19\"@en.\r\n<internalURI:hasCodingSystem0>\r\n    a dct:Standard ;\r\n    dct:alternative \"ICD-10-PCS\"@en;\r\n    dct:identifier \"https://www.wikidata.org/wiki/Property:P1690\"^^xsd:anyURI;\r\n    dct:title\r\n        \"identifier in the ICD-10-PCS (Procedure Coding System, International Classification of Diseases, 10th revision)\"@en;\r\n    d:version \"10th Revision\".\r\n<internalURI:hasCodingSystem1>\r\n    a dct:Standard ;\r\n    dct:alternative \"ICD-10-CM\"@en;\r\n    dct:identifier \"https://www.wikidata.org/wiki/Property:P4229\"^^xsd:anyURI;\r\n    dct:title\r\n        \"identifier in the ICD-10-CM (International Classification of Diseases, 10th Revision, Clinical Modification)\"@en;\r\n    d:version \"10th Revision\".\r\n<internalURI:hasLegalBasis0>\r\n    a dpv:LegalBasis;\r\n    dct:description\r\n        \"The protocol of the LINK-VACC project was approved by the medical ethics committee University Hospital Brussels \\u2013 Vrije Universiteit Brussel (VUB) on 03/02/2021 (reference number 2020/523) and obtained authorization from the Information Security Committee (ISC) Social Security and Health (reference number IVC/KSZG/21/034).\"@en;\r\n    dct:source\r\n        <https://www.ehealth.fgov.be/ehealthplatform/file/cc73d96153bbd5448a56f19d925d05b1379c7f21/5d6d0fac126be09862b805ec2181d8ef97ade9aa/21-028-f212-afmps-vaccinnet-modifiee-le-18-juin-2021.pdf>,\r\n        <https://www.ehealth.fgov.be/ehealthplatform/file/view/AX_-9sZSuwVJMAnC0ENo?filename=21-028-f166-LINK-VACC-modifi%2525C3%2525A9e%252520le%2525205%252520avril%2525202022.pdf>.\r\n<internalURI:qualifiedAttribution0>\r\n    a prov:Attribution;\r\n    d:hadRole Res:processor;\r\n    prov:agent\r\n            [\r\n                a foaf:Organization;\r\n                foaf:homepage <https://healhdata.be>;\r\n                foaf:mbox <mailto:healthdata@sciensano.be>;\r\n                foaf:name \"Sciensano\"\r\n            ].\r\n\r\n#<internalURI:qualifiedRelation0>\r\n#    a d:Relationship;\t\r\n#    dct:relation <https://www.vaccinnet.be/Vaccinnet/welkom.do>;\r\n#    #d:hadRole rel:related.\r\n#\td:hadRole <internalURI:relatedRole> .\r\n#<internalURI:qualifiedRelation1>\r\n#\ta d:Relationship; \r\n#\tdct:relation fr:cobrha; \t\r\n#\t#d:hadRole rel:related.\r\n#\td:hadRole <internalURI:relatedRole> .\r\n#<internalURI:qualifiedRelation2>\r\n#\ta d:Relationship; \r\n#\tdct:relation <https://statbel.fgov.be>; \r\n#\t#d:hadRole rel:related.\r\n#\td:hadRole <internalURI:relatedRole> .\r\n#<internalURI:qualifiedRelation3>\r\n#    a d:Relationship;\r\n#    dct:relation <https://ima-aim.be/-Nos-banques-de-donnees-?lang=fr>;\r\n#    #d:hadRole rel:related.\r\n#\td:hadRole <internalURI:relatedRole> .\r\n\t\r\n#<internalURI:qualifiedRelation4>\r\n#    a d:Relationship;\r\n#    dct:relation\r\n#        <https://www.corona-tracking.info/wp-content/uploads/2020/10/Samenwerkingsakkoord.pdf>;\r\n    #d:hadRole rel:related.\r\n#\td:hadRole <internalURI:relatedRole> .\r\n#The value assigned must be an instance of dcat:Role for the property http://www.w3.org/ns/dcat#hadRole in the specified qualified relation context.\t\r\n<internalURI:relatedRole>\r\n    a d:Role ;\r\n    rdfs:label \"Related Role\"@en .\t\r\n<internalURI:sampleTable0>\r\n    a csvw:Table;\r\n    dct:title \"ID_TU_STATBEL_POP\"@en;\r\n    csvw:column <internalURI:variables0>;\r\n    d:keyword \"LINK-VACC\"@en.\r\n<internalURI:variables0>\r\n    a csvw:Column;\r\n    csvw:datatype <https://string.eu>;\r\n    csvw:describes\r\n        \"Patient death reason\\tInformation on wheter the cause of death was COVID-19.\"@en;\r\n    csvw:name \"CD_COD_COVID\".\r\n\t\r\n\t<http://healthdataportal.eu/resource/authority/publisher-type/nationalPublicHealthInstitute>\r\n\ta skos:Concept;\r\n    skos:prefLabel \"National Public Health Institute\"@en.\r\n\t\r\n\t<https://www.wikidata.org/wiki/Q58624061>\r\n\ta skos:Concept;\r\n    #skos:prefLabel \"Q58624061\"@en.\r\n\tskos:prefLabel \"viral vaccines\"@en.\r\n\t\r\n\t<https://www.wikidata.org/wiki/Q7907952>\r\n\ta skos:Concept;\r\n    #skos:prefLabel \"Q7907952\"@en.\t\r\n\tskos:prefLabel \"vaccine efficacy\"@en.\r\n\r\n\t\r\n<internalURI:wasGeneratedBy0>\r\n    a prov:Activity;\r\n    dct:type res:Record_linkage;\r\n    rdfs:label \"http://dbpedia.org/resource/Record_linkage\"@en;\r\n    rdfs:seeAlso fr:service-codage-anonymisation-et-ttp;\r\n    prov:startedAtTime \"2021-01-01T00:00:00.000Z\"^^xsd:dateTime;\r\n    prov:wasAssociatedWith\r\n            [\r\n                a prov:Agent;\r\n                prov:actedOnBehalfOf\r\n                [ a prov:Agent, prov:Organization; foaf:name \"Sciensano\" ];\r\n                foaf:homepage peo:joris-van-loenhout;\r\n                foaf:mbox <mailto:Joris.VanLoenhout@sciensano.be>;\r\n                foaf:name \"Dr. Joris van Loenhout\"\r\n            ];\r\n    foaf:page\r\n        <https://www.sciensano.be/sites/default/files/information_letter_linkvacc_20221010_en.pdf>.\r\n",
+							"options": {
+								"raw": {
+									"language": "text"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{nationalDispatcher_environment_url}}/national-dispatcher/datasets?disableValidation=true&itbId=Session ID (this is the itb test case session uuid)",
+							"host": [
+								"{{nationalDispatcher_environment_url}}"
+							],
+							"path": [
+								"national-dispatcher",
+								"datasets"
+							],
+							"query": [
+								{
+									"key": "disableValidation",
+									"value": "true"
+								},
+								{
+									"key": "itbId",
+									"value": "Session ID (this is the itb test case session uuid)"
+								}
+							]
+						},
+						"description": "This request sends an invalid Dataset to National Dispatcher.\n\nNote: You will have to provide:\n\n- This request inherits its authorization from the parent folder. Update the parent Authorization Key (`X-API-Key`) to match the target National Dispatcher. The same key is used by all requests targeting National Dispatcher endpoints.\n    \n- The Session ID of the test case, in the query parameter. ( The Session ID can be retrieved at the initiation of the testcase in ITB. And is also displayed in a pop-up window during the initial stages of the test execution).\n    \n- An invalid Dataset in the request body. Which dataset is provided by ITB from a pop-up window during the initial stages of the test execution."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Dataset",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"content-type": true
+						}
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "text/turtle",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "@prefix access: <http://publications.europa.eu/resource/authority/access-right/>.\r\n@prefix adms: <http://www.w3.org/ns/adms#>.\r\n@prefix availability: <http://publications.europa.eu/resource/authority/planned-availability/>.\r\n@prefix cc: <http://creativecommons.org/ns#>.\r\n@prefix corp: <http://publications.europa.eu/resource/authority/corporate-body/>.\r\n@prefix country: <http://publications.europa.eu/resource/authority/country/>.\r\n@prefix csvw: <http://www.w3.org/ns/csvw#>.\r\n@prefix cv: <http://data.europa.eu/m8g/>.\r\n@prefix dataset-type: <http://publications.europa.eu/resource/authority/dataset-type/>.\r\n@prefix dc: <http://purl.org/dc/elements/1.1/>.\r\n@prefix dcat: <http://www.w3.org/ns/dcat#>.\r\n@prefix dcatap: <http://data.europa.eu/r5r/>.\r\n@prefix dct: <http://purl.org/dc/terms/>.\r\n@prefix dpv: <https://w3id.org/dpv#>.\r\n@prefix dpv-pd: <https://w3id.org/dpv/dpv-pd#>.\r\n@prefix dqv: <http://www.w3.org/ns/dqv#>.\r\n@prefix eli: <http://data.europa.eu/eli/ontology#>.\r\n@prefix ex: <http://example.com/>.\r\n@prefix file: <http://publications.europa.eu/resource/authority/file-type/>.\r\n@prefix foaf: <http://xmlns.com/foaf/0.1/>.\r\n@prefix frequency: <http://publications.europa.eu/resource/authority/frequency/>.\r\n@prefix geodcatap: <http://data.europa.eu/930/>.\r\n@prefix healthdcatap: <http://healthdataportal.eu/ns/health#>.\r\n@prefix health-activity: <https://hdeu-dcat.data.health.europa.eu/resource/authority/health-activity/>.\r\n@prefix health-cat: <https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories/>.\r\n@prefix health-theme: <https://hdeu-dcat.data.health.europa.eu/resource/authority/health-theme/>.\r\n@prefix iana: <https://www.iana.org/assignments/media-types/>.\r\n@prefix lang: <http://publications.europa.eu/resource/authority/language/>.\r\n@prefix lcon: <http://www.w3.org/ns/locn#>.\r\n@prefix oa: <http://www.w3.org/ns/oa#>.\r\n@prefix odrl: <http://www.w3.org/ns/odrl/2/>.\r\n@prefix org: <http://www.w3.org/ns/org#>.\r\n@prefix owl: <http://www.w3.org/2002/07/owl#>.\r\n@prefix prov: <http://www.w3.org/ns/prov#>.\r\n@prefix publisher-type: <https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/>.\r\n@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>.\r\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>.\r\n@prefix schema: <http://schema.org/>.\r\n@prefix senias: <http://senias.de/ns/sis#>.\r\n@prefix sh: <http://www.w3.org/ns/shacl#>.\r\n@prefix skos: <http://www.w3.org/2004/02/skos/core#>.\r\n@prefix spdx: <http://spdx.org/rdf/terms#>.\r\n@prefix stat: <http://data.europa.eu/s1n/>.\r\n@prefix theme: <http://publications.europa.eu/resource/authority/data-theme/>.\r\n@prefix time: <http://www.w3.org/2006/time#>.\r\n@prefix vcard: <http://www.w3.org/2006/vcard/ns#>.\r\n@prefix wiki: <https://www.wikidata.org/wiki/>.\r\n@prefix xml: <http://www.w3.org/XML/1998/namespace>.\r\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.\r\n\r\naccess:NON_PUBLIC a dct:RightsStatement.\r\ntheme:HEAL a skos:Concept.\r\ndataset-type:ATTO_LEX a skos:Concept.\r\nfrequency:12HRS a dct:Frequency.\r\nfrequency:AS_NEEDED a dct:Frequency.\r\nhealth-cat:HGPD a skos:Concept.\r\n<https://health-data-itb.acceptance.data.health.europa.eu/> a eli:LegalResource.\r\n_:b1_b0 dcatap:applicableLegislation <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    healthdcatap:analytics _:b1_b1;\r\n    healthdcatap:hasStructuredData true;\r\n    healthdcatap:hasVariables _:b1_b2;\r\n    healthdcatap:hdab _:b1_b5;\r\n    healthdcatap:healthCategory health-cat:HGPD;\r\n    dct:accessRights access:NON_PUBLIC;\r\n    dct:description \"Test\"@en;\r\n    dct:identifier \"Test\"^^xsd:anyURI;\r\n    dct:provenance _:b1_b9;\r\n    dct:title \"Test\"@en;\r\n    dct:type dataset-type:ATTO_LEX;\r\n    a dcat:Dataset;\r\n    adms:sample _:b1_b10;\r\n    dcat:contactPoint _:b1_b11;\r\n    dcat:distribution _:b1_b12;\r\n    dcat:keyword \"Test\"@en;\r\n    dcat:theme theme:HEAL.\r\n_:b1_b1 dcatap:applicableLegislation <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    a dcat:Distribution;\r\n    dcat:accessURL <https://health-data-itb.acceptance.data.health.europa.eu/>.\r\n_:b1_b10 dcatap:applicableLegislation <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    a dcat:Distribution;\r\n    dcat:accessURL <https://health-data-itb.acceptance.data.health.europa.eu/>.\r\n_:b1_b11 a vcard:Kind;\r\n    vcard:hasURL <https://health-data-itb.acceptance.data.health.europa.eu/>.\r\n_:b1_b12 dcatap:applicableLegislation <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    a dcat:Distribution;\r\n    dcat:accessURL <https://health-data-itb.acceptance.data.health.europa.eu/>.\r\n_:b1_b2 dct:title \"Test\"@en;\r\n    a csvw:TableGroup;\r\n    csvw:table _:b1_b3.\r\n_:b1_b3 dct:title \"Test\"@en;\r\n    a csvw:Table;\r\n    csvw:column _:b1_b4;\r\n    csvw:url <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    dcat:keyword \"Test\"@en.\r\n_:b1_b4 dct:description \"Test\"@sk;\r\n    a csvw:Column;\r\n    csvw:datatype \"base64Binary\";\r\n    csvw:name \"Test\";\r\n    csvw:propertyUrl <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    csvw:title \"Test\"@sk.\r\n_:b1_b5 cv:contactPoint _:b1_b6;\r\n    dct:type publisher-type:national-authority;\r\n    a foaf:Agent;\r\n    foaf:name \"https://health-data-itb.acceptance.data.health.europa.eu/\"@en.\r\n_:b1_b6 cv:contactPage <https://health-data-itb.acceptance.data.health.europa.eu/>;\r\n    cv:email \"d@d.com\";\r\n    cv:openingHours _:b1_b7;\r\n    cv:specialOpeningHoursSpecification _:b1_b8;\r\n    cv:telephone \"123456789\";\r\n    a cv:ContactPoint.\r\n_:b1_b7 cv:frequency frequency:12HRS;\r\n    dct:description \"Test\"@sl;\r\n    a time:TemporalEntity.\r\n_:b1_b8 cv:frequency frequency:AS_NEEDED;\r\n    dct:description \"Test\"@en;\r\n    a time:TemporalEntity.\r\n_:b1_b9 a dct:ProvenanceStatement;\r\n    rdfs:label \"Test\"@en.\r\n",
+							"options": {
+								"raw": {
+									"language": "text"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{nationalDispatcher_environment_url}}/national-dispatcher/datasets/:datasetId?disableValidation=false",
+							"host": [
+								"{{nationalDispatcher_environment_url}}"
+							],
+							"path": [
+								"national-dispatcher",
+								"datasets",
+								":datasetId"
+							],
+							"query": [
+								{
+									"key": "disableValidation",
+									"value": "false"
+								}
+							],
+							"variable": [
+								{
+									"key": "datasetId",
+									"value": "the uuid of the dataset to be updated"
+								}
+							]
+						},
+						"description": "This request sends an updated valid Dataset to National Dispatcher.\n\nNote: You will have to provide:\n\n- This request inherits its authorization from the parent folder. Update the parent Authorization Key (`X-API-Key`) to match the target National Dispatcher. The same key is used by all requests targeting National Dispatcher endpoints.\n    \n- The Session ID of the test case, in the query parameter. ( The Session ID can be retrieved at the initiation of the testcase in ITB. And is also displayed in a pop-up window during the initial stages of the test execution).\n    \n- The Dataset ID, in the \"datasetId\" path variable. (The Dataset ID is provided in a pop-up window during the initial stages of the test execution).\n    \n- An updated valid Dataset in the request body."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Invalid Dataset",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"content-type": true
+						}
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "text/turtle",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "@prefix dct: <http://purl.org/dc/terms/>.\r\n@prefix foaf: <http://xmlns.com/foaf/0.1/>.\r\n@prefix prov: <http://www.w3.org/ns/prov#>.\r\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>.\r\n@prefix vcard: <http://www.w3.org/2006/vcard/ns#>.\r\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.\r\n@prefix skos: <http://www.w3.org/2004/02/skos/core#>.\r\n@prefix n0: <http://ehelse.healthdataportal.eu/analytics/>.\r\n@prefix he: <http://healthdataportal.eu/ns/health#>.\r\n@prefix r5r: <http://data.europa.eu/r5r/>.\r\n@prefix n1: <http://data.europa.eu/eli/reg/2022/868/>.\r\n@prefix fil: <http://publications.europa.eu/resource/authority/file-type/>.\r\n@prefix d: <http://www.w3.org/ns/dcat#>.\r\n@prefix text: <http://www.iana.org/assignments/media-types/text/>.\r\n@prefix d0: <http://ehelse.healthdataportal.eu/dataset/>.\r\n@prefix locn: <http://www.w3.org/ns/locn#>.\r\n@prefix h: <http://13.81.34.152:1101/resource/authority/healthcategories/>.\r\n@prefix wiki: <https://www.wikidata.org/wiki/>.\r\n@prefix pub: <http://healthdataportal.eu/resource/authority/publisher-type/>.\r\n@prefix n2: <http://publications.europa.eu/resource/authority/access-right/>.\r\n@prefix fre: <http://publications.europa.eu/resource/authority/frequency/>.\r\n@prefix c: <http://ehelse.healthdataportal.eu/catalog/>.\r\n@prefix n3: <https://doi.org/10.1136/>.\r\n@prefix n4: <https://doi.org/10.1186/>.\r\n@prefix l: <http://publications.europa.eu/resource/authority/language/>.\r\n@prefix d1: <https://fair.healthdata.be/dataset/>.\r\n@prefix cou: <http://publications.europa.eu/resource/authority/country/>.\r\n@prefix d2: <http://publications.europa.eu/resource/authority/dataset-type/>.\r\n@prefix n5: <http://www.w3.org/ns/adms#>.\r\n@prefix s: <http://ehelse.healthdataportal.eu/sample/>.\r\n@prefix dis: <http://ehelse.healthdataportal.eu/distribution/>.\r\n@prefix d3: <http://fdp2.healthdataportal.eu/dataset/>.\r\n@prefix sci: <https://sciensano.service-now.com/>.\r\n@prefix d4: <http://publications.europa.eu/resource/authority/data-theme/>.\r\n@prefix dqv: <http://www.w3.org/ns/dqv#>.\r\n@prefix o: <http://www.w3.org/ns/oa#>.\r\n@prefix n6: <https://certificates.theodi.org/en/datasets/393/>.\r\n@prefix d5: <https://certificates.theodi.org/en/datasets/>.\r\n@prefix pro: <https://www.sciensano.be/en/projects/>.\r\n@prefix dpv: <https://w3id.org/dpv#>.\r\n@prefix dp: <https://w3id.org/dpv/dpv-pd#>.\r\n@prefix www: <https://www.hda.belgium.be/>.\r\n@prefix wwwDummy: <https://www.dummy.com/>.\r\n@prefix csvw: <http://www.w3.org/ns/csvw#>.\r\n@prefix Cbe: <https://org.belgif.be/id/CbeRegisteredEntity/>.\r\n@prefix Res: <https://inspire.ec.europa.eu/metadata-codelist/ResponsiblePartyRole/>.\r\n@prefix rel: <http://www.iana.org/assignments/relation/>.\r\n@prefix fr: <https://www.ehealth.fgov.be/ehealthplatform/fr/>.\r\n@prefix res: <http://dbpedia.org/resource/>.\r\n@prefix peo: <https://www.sciensano.be/fr/people/>.\r\n@prefix eli: <http://data.europa.eu/eli/ontology#>.\r\n\r\nn0:47f55653-a151-48c1-8d90-940561da6e57\r\n    a d:Distribution;\r\n    r5r:applicableLegislation n1:oj;\r\n    #Value does not have shape :FileTypeRestriction Location:[Focus node] - [http://ehelse.healthdataportal.eu/distribution/13a3851d-6cdf-4570-a7f0-7f03015d1925] - [Result path] - [http://purl.org/dc/terms/format]Test:[Value] - [http://publications.europa.eu/resource/authority/file-type/CSV]\r\n\t#Value must be an instance of dcterms:MediaTypeOrExtent\t\r\n\tdct:format fil:CSV;\r\n    dct:isPartOf <internal:temporaryDatasetURI>;\r\n    dct:license <http://rdflicense.appspot.com/rdflicense/cc-by-nc-nd3.0>;\r\n    dct:issued \"2024-06-03T08:51:00.000Z\"^^xsd:dateTime;\r\n    dct:modified \"2024-06-04T18:00:00.000Z\"^^xsd:dateTime;\r\n\td:accessURL wwwDummy:;\r\n    dct:rights\r\n            [\r\n                a dct:RightsStatement;\r\n                rdfs:label\r\n                    \"_g_L123C7733\"@en, \"_g_L202C11377\"@en,\r\n                    \"internalURI:wasGeneratedBy0\"@en\r\n            ];\r\n    dct:title\r\n        \"Technical report number of unique study subjects available by environment for project HDBP0250\"@en;\r\n    d:downloadURL\r\n        <https://fair.healthdata.be/sites/default/files/distribution/d43a158e-7d13-4660-bbc3-9d3f8d5501e5/Technical_report_number_of_unique_study_subjects_available_by_environment_for_project_HDBP0250.csv>;\r\n    #Value must be an instance of dcterms:MediaType\r\n\td:mediaType text:csv.\r\nd0:32987e34-3f23-4e14-b7a3-8a884eb79e51\r\n    a d:Dataset, d:Resource;\r\n    r5r:applicableLegislation n1:oj;\r\n    he:analytics n0:47f55653-a151-48c1-8d90-940561da6e57;\r\n    he:hasCodeValues <internalURI:hasCodeValues0>, <internalURI:hasCodeValues1>;\r\n    he:hasCodingSystem\r\n    <internalURI:hasCodingSystem0>, <internalURI:hasCodingSystem1>;\r\n    he:hdab\r\n            [\r\n                a foaf:Organization;\r\n                locn:address\r\n                        [\r\n                            a locn:Address;\r\n                            locn:adminUnitL1\r\n                                \"http://publications.europa.eu/resource/authority/country/BEL\";\r\n                            locn:fullAddress \"Galileelaan 5, Bus 2\";\r\n                            locn:postCode \"1210\";\r\n                            locn:postName \"Saint-Josse-ten-Noode\"\r\n                        ];\r\n                foaf:homepage <https://www.hda.belgium.be>;\r\n                foaf:mbox <mailto:info@hda.fgov.be>;\r\n                foaf:name \"Belgian Health Data Agency\"\r\n            ];\r\n    # Fixed with including external shapes of health categories on the test env\r\n    he:numberOfRecords \"124866488\"^^xsd:nonNegativeInteger;\r\n    he:numberOfUniqueIndividuals \"8914722\"^^xsd:nonNegativeInteger;\r\n    he:populationCoverage\r\n        \"The population targeted by the LINK-VACC project comprises all individuals in Belgium who have received a COVID-19 vaccine, undergone testing for COVID-19, or have been hospitalized with a confirmed diagnosis of COVID-19. The project also considers healthcare professionals and the general Belgian population for understanding vaccination coverage and effectiveness, especially among those with comorbidities and varying socio-economic backgrounds.\"@en;\r\n    he:publisherNote\r\n        \"Sciensano is a research institute and the national public health institute of Belgium. It is a so-called federal scientific institution that operates under the authority of the federal minister of Public Health and the federal minister of Agriculture of Belgium\"@en;\r\n    he:publisherType pub:nationalPublicHealthInstitute;\r\n    he:retentionPeriod\r\n            [\r\n                a dct:PeriodOfTime;\r\n                rdfs:comment \"As stated in the CSI deliberation\"@en;\r\n                d:endDate \"2034-12-31\"^^xsd:date;\r\n                d:startDate \"2020-03-01\"^^xsd:date\r\n            ];\r\n    #Value does not have shape :AccessRightRestriction. Location: [Focus node] - [http://ehelse.healthdataportal.eu/dataset/32987e34-3f23-4e14-b7a3-8a884eb79e51] - [Result path] - [http://purl.org/dc/terms/accessRights] Test: [Value] - [http://publications.europa.eu/resource/authority/access-right/NON_PUBLIC].\r\n\tdct:accessRights n2:NON_PUBLIC;\r\n    #Value must be an instance of dcterms:Frequency + Value does not have node kind IRI\t\r\n\tdct:accrualPeriodicity fre:DAILY;\r\n    dct:alternative \"LINK-VACC\"@en;\r\n    dct:conformsTo wiki:Q19597236;\r\n    dct:creator <internalURI:creator0>;\r\n    dct:description\r\n        \"The LINK-VACC project links selected variables from existing registries for COVID-19 vaccine surveillance, in order to ensure the monitoring of COVID- 19 vaccines in the phase following their marketing authorization (post-authorization surveillance). This includes the measurement of uptake and coverage of the vaccination, the estimation of vaccine effectiveness, and continuous monitoring of the vaccine\\u2019s safety. For these purposes, existing pseudonymized data on COVID-19 laboratory test results, hospitalized COVID-19 patients, COVID-19 vaccinations, underlying health problems, socio-demographic and -economic factors, and healthcare worker status are linked. | Funding: The project is funded by the Belgian Federal Authorities | Geo coverage: Nuts 3 | Target population: General population | Personal identifier: National identifier | Level of aggregation: Individual | Linkage possible: Yes | Regulations for data sharing: External investigators with a request for selected data should fill in the data request form (https://epistat.wiv-isp.be/datarequest). Depending on the type of desired data (anonymous or pseudonymized), the provision of data will have to be assessed by the Belgian Information Security Committee Social Security & Health based on legal and ethical regulations, and is outlined in a data transfer agreement with the data owner (Sciensano).\"@en;\r\n    dct:identifier\r\n        \"http://fdp2.healthdataportal.eu/dataset/8bb235c9-7bcd-4290-a188-49fe33c2171d\"^^xsd:anyURI;\r\n    dct:isPartOf c:1b0546d1-8c9f-4499-82f9-52bbc759e4ad;\r\n    dct:isReferencedBy n3:jech-2023-220751, n4:s13690-021-00709-x;\r\n    dct:issued \"2023-01-20T08:51:00.000Z\"^^xsd:dateTime;\r\n    dct:language l:ENG, l:FRA, l:NLD;\r\n    dct:modified \"2024-12-31T18:00:00.000Z\"^^xsd:dateTime;\r\n    dct:provenance\r\n            [\r\n                a dct:ProvenanceStatement;\r\n                rdfs:label\r\n                    \"The data for the LINK-VACC project is sourced from several existing databases, including Vaccinnet+, HealthData COVID-19 database (Contact tracing and Clinic database), CoBRHA, STATBEL, and the AIM database. These databases collectively provide comprehensive demographic, clinical, and socio-economic data relevant to the project's objectives\"@en\r\n            ];\r\n    dct:publisher\r\n            [\r\n                a foaf:Agent, foaf:Organization;\r\n                foaf:homepage <https://sciensano.be>;\r\n                foaf:mbox <mailto:info@sciensano.be>;\r\n                foaf:name \"Sciensano\"\r\n            ];\r\n    dct:relation d0:32987e34-3f23-4e14-b7a3-8a884eb79e51;\r\n\t#The range validation is enabled and all datasets refered as source should be fully described...\r\n#    dct:source\r\n#        d1:6777a689-7fd7-49a0-adc7-d28fef161843,\r\n#        d1:e703dd1e-0bca-438d-a7cb-d3429dc6d118;\r\n\r\n#Value must be an instance of dcterms:Location    \r\n#\tdct:spatial cou:BEL;\r\n\tdct:spatial cou:BEL;\r\n\t# [\r\n\t\t# a dct:Location ;\r\n\t\t# rdfs:label \"Belgium\"@en ;\r\n\t\t# #owl:sameAs <http://publications.europa.eu/resource/authority/country/BEL>\r\n\t\t# owl:sameAs cou:BEL;\r\n\t\t\r\n\t# ] ;\r\n    dct:temporal\r\n            [\r\n                a dct:PeriodOfTime;\r\n                d:endDate \"2024-12-31\"^^xsd:date;\r\n                d:startDate \"2020-03-01\"^^xsd:date\r\n            ];\r\n    dct:title \"[Adapted] Bill Test catalog not found\"@en;\r\n    #Value must be an instance of skos:Concept\r\n\t#dct:type d2:PERSONAL_DATA;\t\r\n\tdct:type [ a skos:Concept ; skos:prefLabel \"Personal Data\"@en ; skos:inScheme d2:PERSONAL_DATA ] ;\r\n    n5:identifier <internalURI:admsIdentifier0>;\r\n    n5:sample\r\n        s:79a2e640-9c10-4caf-8d9c-b4980434f1d0,\r\n        s:fe921169-4619-4386-8bfe-60ea131dbe96;\r\n    n5:versionNotes \"Dataset continuously updated\"@en;\r\n    d:contactPoint <internalURI:contactPoint0>;\r\n    d:distribution dis:13a3851d-6cdf-4570-a7f0-7f03015d1925;\r\n    d:hasVersion d3:8bb235c9-7bcd-4290-a188-49fe33c2170c;\r\n    d:keyword\r\n        \"COVID-19\"@en, \"Data linkage\"@en, \"Post-market authorization\"@en,\r\n        \"Public health surveillance\"@en, \"SARS-CoV-2\"@en, \"Surveillance\"@en,\r\n        \"Vaccination\"@en, \"Vaccine\"@en, \"Vaccine effectiveness\"@en,\r\n        \"corona virus\"@en;\r\n\t#Value must be an instance of foaf:Document. Location: [Focus node] - [http://ehelse.healthdataportal.eu/dataset/32987e34-3f23-4e14-b7a3-8a884eb79e51] - [Result path] - [http://www.w3.org/ns/dcat#landingPage] Test: [Value] - [https://sciensano.service-now.com/sp].\r\n    #d:landingPage sci:sp;\r\n\td:landingPage [\r\n        a foaf:Document ;\r\n        rdfs:label \"Landing Page for Sciensano\"@en ;\r\n        foaf:homepage sci:sp\r\n    ];\r\n #   d:qualifiedRelation\r\n #       <internalURI:qualifiedRelation0>, <internalURI:qualifiedRelation1>,\r\n #       <internalURI:qualifiedRelation2>, <internalURI:qualifiedRelation3>,\r\n #       <internalURI:qualifiedRelation4>;\r\n    d:spatialResolutionInMeters \"10\"^^xsd:decimal;\r\n    d:temporalResolution \"P1D\"^^xsd:duration;\r\n\t#Value must be an instance of skos:Concept. Location: [Focus node] - [http://ehelse.healthdataportal.eu/dataset/32987e34-3f23-4e14-b7a3-8a884eb79e51] - [Result path] - [http://www.w3.org/ns/dcat#theme] - Test: [Value] - [http://publications.europa.eu/resource/authority/data-theme/HEAL].\r\n\td:theme d4:HEAL;\t\t    \r\n    d:version \"Project HDBP0250\";\r\n    dqv:hasQualityAnnotation\r\n            [\r\n                a dqv:QualityCertificate;\r\n                o:hasBody n6:certificate;\r\n                o:hasTarget d5:393;\r\n                o:motivatedBy dqv:qualityAssessment\r\n            ];\r\n    prov:qualifiedAttribution <internalURI:qualifiedAttribution0>;\r\n    prov:wasGeneratedBy <internalURI:wasGeneratedBy0>;\r\n\t#Value must be an instance of foaf:Document\r\n    #foaf:page  pro:linking-registers-covid-19-vaccine-surveillance;\r\n\tfoaf:page [\r\n        a foaf:Document ;\r\n        rdfs:label \"Landing Page for Sciensano\"@en ;\r\n        foaf:homepage pro:linking-registers-covid-19-vaccine-surveillance\r\n    ];\r\n    dpv:hasLegalBasis <internalURI:hasLegalBasis0>;\r\n    dpv:hasPersonalData\r\n    dp:Age, dp:Gender, dp:HealthRecord, dp:Location, dp:Nationality;\r\n    dpv:hasPurpose\r\n            [\r\n                a dpv:Purpose;\r\n                dct:description\r\n                    \"The primary objective of Sciensano's LINK-VACC project is to monitor COVID-19 vaccines post-authorization and evaluate the public health value of prioritizing vaccination for people with comorbidities. This involves assessing the vaccines' effectiveness and safety in the broader population context, beyond the limited scope of clinical trials, and determining future vaccination policies in public health emergencies such as epidemics or pandemics\"@en\r\n            ].\r\nl:ENG a dct:LinguisticSystem .\r\nl:FRA a dct:LinguisticSystem .\r\nl:NLD a dct:LinguisticSystem .\r\ntext:csv a dct:MediaType .\r\nfre:DAILY a dct:Frequency .\r\ncou:BEL a dct:Location .\r\nfil:CSV a dct:MediaTypeOrExtent .\t\t  \r\nn2:NON_PUBLIC a dct:RightsStatement .\r\n \r\n\r\n\r\n# Value must be an instance of dcterms:Standard\r\nwiki:Q19597236\r\n    a dct:Standard ;\r\n    rdfs:label \"Fast Healthcare Interoperability Resources\"@en .\r\n# Value must be an instance of eli:LegalResource\r\nn1:oj\r\n    a eli:LegalResource ;\r\n    rdfs:label \"Regulation (EU) 2022/868 of the European Parliament and of the Council of 30 May 2022 on European data governance and amending Regulation (EU) 2018/1724 (Data Governance Act) (Text with EEA relevance)\"@en .\r\n#Value must be an instance of dcterms:LicenseDocument\r\n<http://rdflicense.appspot.com/rdflicense/cc-by-nc-nd3.0>\r\n    a dct:LicenseDocument ;\r\n    rdfs:label \"Creative Commons Attribution-NonCommercial-NoDerivatives 3.0 Unported License\"@en .\t\r\ndis:13a3851d-6cdf-4570-a7f0-7f03015d1925\r\n    a d:Distribution;\r\n    dct:description\r\n        \"Belgian Health Data Agency  For better Healthcare, Research & Policy Making\"@en;\r\n    #Value does not have shape :FileTypeRestriction Location:[Focus node] - [http://ehelse.healthdataportal.eu/distribution/13a3851d-6cdf-4570-a7f0-7f03015d1925] - [Result path] - [http://purl.org/dc/terms/format]Test:[Value] - [http://publications.europa.eu/resource/authority/file-type/CSV]\r\n\t#dct:format fil:CSV;\r\n\tdct:format fil:CSV;\r\n    dct:issued \"2024-06-03T08:51:00.000Z\"^^xsd:dateTime;\r\n    dct:modified \"2024-06-04T18:00:00.000Z\"^^xsd:dateTime;\t\r\n    dct:isPartOf d0:32987e34-3f23-4e14-b7a3-8a884eb79e51;\r\n    dct:license <http://rdflicense.appspot.com/rdflicense/cc-by-nc-nd3.0>;\r\n    dct:rights\r\n            [\r\n                a dct:RightsStatement;\r\n                rdfs:label\r\n                    \"Access to data is conditional on the issuance of a permit by the HDAB after submission of a data request application (English)\"@en\r\n            ];\r\n    dct:title \"Belgian Health Data Agency\"@en;\r\n    d:accessURL www:;\r\n    d:byteSize \"80000\"^^xsd:decimal;\r\n\t#Property needs to have at least 1 value Location:[Focus node] - [http://ehelse.healthdataportal.eu/distribution/13a3851d-6cdf-4570-a7f0-7f03015d1925] - [Result path] - [http://data.europa.eu/r5r/applicableLegislation]\r\n\tr5r:applicableLegislation n1:oj.\r\ns:79a2e640-9c10-4caf-8d9c-b4980434f1d0\r\n    a d:Distribution;\r\n    dct:issued \"2024-06-03T08:51:00.000Z\"^^xsd:dateTime;\r\n    dct:modified \"2024-06-04T18:00:00.000Z\"^^xsd:dateTime;\t\r\n\td:accessURL wwwDummy:;\r\n    dct:isPartOf <internal:temporaryDatasetURI>;\r\n    dct:license <http://rdflicense.appspot.com/rdflicense/cc-by-nc-nd3.0>;\r\n    dct:title \"ID_TU_STATBEL_POP\"@en;\r\n\t#Property needs to have at least 1 value. Location: [Focus node] - [http://ehelse.healthdataportal.eu/sample/79a2e640-9c10-4caf-8d9c-b4980434f1d0] - [Result path] - [http://data.europa.eu/r5r/applicableLegislation].\t\r\n\tr5r:applicableLegislation n1:oj.\r\ns:fe921169-4619-4386-8bfe-60ea131dbe96\r\n    a d:Distribution;\r\n    dct:isPartOf <internal:temporaryDatasetURI>;\r\n\t#Value must be an instance of dcterms:LinguisticSystem & Value does not have node kind IRI\r\n    #dct:language l:ENG;\r\n\tdct:language l:ENG;\t\r\n    dct:license <http://rdflicense.appspot.com/rdflicense/cc-by-nc-nd3.0>;\r\n    dct:issued \"2024-06-03T08:51:00.000Z\"^^xsd:dateTime;\r\n    dct:modified \"2024-06-04T18:00:00.000Z\"^^xsd:dateTime;\r\n\td:accessURL wwwDummy:;\t\r\n    dct:rights\r\n            [\r\n                a dct:RightsStatement;\r\n                rdfs:label\r\n                    \"_g_L123C7733\"@en, \"_g_L202C11377\"@en,\r\n                    \"internalURI:wasGeneratedBy0\"@en\r\n            ];\r\n    dct:title\r\n    \"Proxy data generating for the EHDS2 Pilot project Sciensano Use Case\"@en;\r\n    d:downloadURL\r\n        <https://github.com/CAVDgit/EHDS2_UC_Sciensano/blob/main/use_case_1_synthetic_data_10K_individuals.csv>;\r\n\t#Value must be an instance of dcterms:MediaType Location:[Focus node] - [http://ehelse.healthdataportal.eu/analytics/47f55653-a151-48c1-8d90-940561da6e57] - [Result path] - [http://www.w3.org/ns/dcat#mediaType]Test:[Value] - [http://www.iana.org/assignments/media-types/text/csv]\r\n    #d:mediaType text:csv.\r\n\td:mediaType text:csv;\r\n\tr5r:applicableLegislation n1:oj.\r\n<https://github.com/CAVDgit/EHDS2_UC_Sciensano/blob/main/use_case_1_synthetic_data_10K_individuals.csv>\r\na csvw:TableGroup; csvw:table <internalURI:sampleTable0>.\r\n<internalURI:admsIdentifier0>\r\n    a n5:Identifier;\r\n    skos:notation\r\n        \"https://www.healthinformationportal.eu/health-information-sources/linking-registers-covid-19-vaccine-surveillance\"^^xsd:anyURI;\r\n    n5:schemaAgency \"Health Information Portal\".\r\n<internalURI:codeValuesSystem0>\r\n    a skos:Concept;\r\n    dct:identifier \"https://www.wikidata.org/wiki/Property:P494\"^^xsd:anyURI;\r\n    skos:definition\r\n        \"ICD-10 is a medical classification list by the World Health Organisation.\"@en;\r\n    skos:notation \"ICD-10\";\r\n    skos:prefLabel\r\n    \"International Classification of Diseases, 10th Revision (ICD-10)\"@en;\r\n    d:version \"Version:2019\".\r\n<internalURI:contactPoint0>\r\n\t#Value must be an instance of vcard:Kind. Location: [Focus node] - [http://ehelse.healthdataportal.eu/dataset/32987e34-3f23-4e14-b7a3-8a884eb79e51] - [Result path] - [http://www.w3.org/ns/dcat#contactPoint] Test: [Value] - [internalURI].\r\n    #a vcard:Organization;\r\n\ta vcard:Organization, vcard:Kind;\r\n    vcard:fn \"Sciensano\";\r\n    vcard:hasEmail <mailto:covacsurv@sciensano.be>;\r\n    vcard:hasURL <https://sciensano.be>;\r\n    vcard:organisationName \"Sciensano\";\r\n    vcard:organisationUnit \"Health Information\".\r\n<internalURI:creator0>\r\n    #Value must be an instance of foaf:Agent\r\n\ta foaf:Agent;\r\n    foaf:homepage Cbe:0693876830;\r\n    foaf:mbox <mailto:info@sciensano.be>;\r\n    foaf:name \"Sciensano\".\r\n<internalURI:hasCodeValues0>\r\n    a skos:Concept;\r\n    dct:identifier \"https://icd.who.int/browse10/2019/en#/Y59.0\"^^xsd:anyURI;\r\n    skos:definition \"Viral vaccines\"@en;\r\n    skos:hasTopConcept <https://www.wikidata.org/wiki/Property:P494>;\r\n    skos:notation \"Y59.0\";\r\n    skos:prefLabel \"Viral vaccines\"@en.\r\n<internalURI:hasCodeValues1>\r\n    a skos:Concept;\r\n    dct:identifier \"https://icd.who.int/browse10/2019/en#/U07.1\"^^xsd:anyURI;\r\n    skos:definition \"COVID-19, virus identified\"@en;\r\n    skos:hasTopConcept <https://www.wikidata.org/wiki/Property:P494>;\r\n    skos:notation \"U07.1\";\r\n    skos:prefLabel \"COVID-19\"@en.\r\n<internalURI:hasCodingSystem0>\r\n    a dct:Standard ;\r\n    dct:alternative \"ICD-10-PCS\"@en;\r\n    dct:identifier \"https://www.wikidata.org/wiki/Property:P1690\"^^xsd:anyURI;\r\n    dct:title\r\n        \"identifier in the ICD-10-PCS (Procedure Coding System, International Classification of Diseases, 10th revision)\"@en;\r\n    d:version \"10th Revision\".\r\n<internalURI:hasCodingSystem1>\r\n    a dct:Standard ;\r\n    dct:alternative \"ICD-10-CM\"@en;\r\n    dct:identifier \"https://www.wikidata.org/wiki/Property:P4229\"^^xsd:anyURI;\r\n    dct:title\r\n        \"identifier in the ICD-10-CM (International Classification of Diseases, 10th Revision, Clinical Modification)\"@en;\r\n    d:version \"10th Revision\".\r\n<internalURI:hasLegalBasis0>\r\n    a dpv:LegalBasis;\r\n    dct:description\r\n        \"The protocol of the LINK-VACC project was approved by the medical ethics committee University Hospital Brussels \\u2013 Vrije Universiteit Brussel (VUB) on 03/02/2021 (reference number 2020/523) and obtained authorization from the Information Security Committee (ISC) Social Security and Health (reference number IVC/KSZG/21/034).\"@en;\r\n    dct:source\r\n        <https://www.ehealth.fgov.be/ehealthplatform/file/cc73d96153bbd5448a56f19d925d05b1379c7f21/5d6d0fac126be09862b805ec2181d8ef97ade9aa/21-028-f212-afmps-vaccinnet-modifiee-le-18-juin-2021.pdf>,\r\n        <https://www.ehealth.fgov.be/ehealthplatform/file/view/AX_-9sZSuwVJMAnC0ENo?filename=21-028-f166-LINK-VACC-modifi%2525C3%2525A9e%252520le%2525205%252520avril%2525202022.pdf>.\r\n<internalURI:qualifiedAttribution0>\r\n    a prov:Attribution;\r\n    d:hadRole Res:processor;\r\n    prov:agent\r\n            [\r\n                a foaf:Organization;\r\n                foaf:homepage <https://healhdata.be>;\r\n                foaf:mbox <mailto:healthdata@sciensano.be>;\r\n                foaf:name \"Sciensano\"\r\n            ].\r\n\r\n#<internalURI:qualifiedRelation0>\r\n#    a d:Relationship;\t\r\n#    dct:relation <https://www.vaccinnet.be/Vaccinnet/welkom.do>;\r\n#    #d:hadRole rel:related.\r\n#\td:hadRole <internalURI:relatedRole> .\r\n#<internalURI:qualifiedRelation1>\r\n#\ta d:Relationship; \r\n#\tdct:relation fr:cobrha; \t\r\n#\t#d:hadRole rel:related.\r\n#\td:hadRole <internalURI:relatedRole> .\r\n#<internalURI:qualifiedRelation2>\r\n#\ta d:Relationship; \r\n#\tdct:relation <https://statbel.fgov.be>; \r\n#\t#d:hadRole rel:related.\r\n#\td:hadRole <internalURI:relatedRole> .\r\n#<internalURI:qualifiedRelation3>\r\n#    a d:Relationship;\r\n#    dct:relation <https://ima-aim.be/-Nos-banques-de-donnees-?lang=fr>;\r\n#    #d:hadRole rel:related.\r\n#\td:hadRole <internalURI:relatedRole> .\r\n\t\r\n#<internalURI:qualifiedRelation4>\r\n#    a d:Relationship;\r\n#    dct:relation\r\n#        <https://www.corona-tracking.info/wp-content/uploads/2020/10/Samenwerkingsakkoord.pdf>;\r\n    #d:hadRole rel:related.\r\n#\td:hadRole <internalURI:relatedRole> .\r\n#The value assigned must be an instance of dcat:Role for the property http://www.w3.org/ns/dcat#hadRole in the specified qualified relation context.\t\r\n<internalURI:relatedRole>\r\n    a d:Role ;\r\n    rdfs:label \"Related Role\"@en .\t\r\n<internalURI:sampleTable0>\r\n    a csvw:Table;\r\n    dct:title \"ID_TU_STATBEL_POP\"@en;\r\n    csvw:column <internalURI:variables0>;\r\n    d:keyword \"LINK-VACC\"@en.\r\n<internalURI:variables0>\r\n    a csvw:Column;\r\n    csvw:datatype <https://string.eu>;\r\n    csvw:describes\r\n        \"Patient death reason\\tInformation on wheter the cause of death was COVID-19.\"@en;\r\n    csvw:name \"CD_COD_COVID\".\r\n\t\r\n\t<http://healthdataportal.eu/resource/authority/publisher-type/nationalPublicHealthInstitute>\r\n\ta skos:Concept;\r\n    skos:prefLabel \"National Public Health Institute\"@en.\r\n\t\r\n\t<https://www.wikidata.org/wiki/Q58624061>\r\n\ta skos:Concept;\r\n    #skos:prefLabel \"Q58624061\"@en.\r\n\tskos:prefLabel \"viral vaccines\"@en.\r\n\t\r\n\t<https://www.wikidata.org/wiki/Q7907952>\r\n\ta skos:Concept;\r\n    #skos:prefLabel \"Q7907952\"@en.\t\r\n\tskos:prefLabel \"vaccine efficacy\"@en.\r\n\r\n\t\r\n<internalURI:wasGeneratedBy0>\r\n    a prov:Activity;\r\n    dct:type res:Record_linkage;\r\n    rdfs:label \"http://dbpedia.org/resource/Record_linkage\"@en;\r\n    rdfs:seeAlso fr:service-codage-anonymisation-et-ttp;\r\n    prov:startedAtTime \"2021-01-01T00:00:00.000Z\"^^xsd:dateTime;\r\n    prov:wasAssociatedWith\r\n            [\r\n                a prov:Agent;\r\n                prov:actedOnBehalfOf\r\n                [ a prov:Agent, prov:Organization; foaf:name \"Sciensano\" ];\r\n                foaf:homepage peo:joris-van-loenhout;\r\n                foaf:mbox <mailto:Joris.VanLoenhout@sciensano.be>;\r\n                foaf:name \"Dr. Joris van Loenhout\"\r\n            ];\r\n    foaf:page\r\n        <https://www.sciensano.be/sites/default/files/information_letter_linkvacc_20221010_en.pdf>.\r\n",
+							"options": {
+								"raw": {
+									"language": "text"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{nationalDispatcher_environment_url}}/national-dispatcher/datasets/:datasetId?disableValidation=true&itbId=Session ID (this is the itb test case session uuid)",
+							"host": [
+								"{{nationalDispatcher_environment_url}}"
+							],
+							"path": [
+								"national-dispatcher",
+								"datasets",
+								":datasetId"
+							],
+							"query": [
+								{
+									"key": "disableValidation",
+									"value": "true"
+								},
+								{
+									"key": "itbId",
+									"value": "Session ID (this is the itb test case session uuid)"
+								}
+							],
+							"variable": [
+								{
+									"key": "datasetId",
+									"value": "the uuid of the dataset to be updated"
+								}
+							]
+						},
+						"description": "This request sends an updated invalid Dataset to National Dispatcher.\n\nNote: You will have to provide:\n\n- This request inherits its authorization from the parent folder. Update the parent Authorization Key (`X-API-Key`) to match the target National Dispatcher. The same key is used by all requests targeting National Dispatcher endpoints.\n    \n- The Session ID of the test case, in the query parameter. ( The Session ID can be retrieved at the initiation of the testcase in ITB. And is also displayed in a pop-up window during the initial stages of the test execution).\n    \n- The Dataset ID, in the \"datasetId\" path variable. (The Dataset ID is provided in a pop-up window during the initial stages of the test execution).\n    \n- An updated invalid Dataset in the request body. Which dataset is provided by ITB from a pop-up window during the initial stages of the test execution."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Dataset",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"content-type": true
+						}
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "text/turtle",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{nationalDispatcher_environment_url}}/national-dispatcher/datasets/:dataset_id?itbId=Session ID (this is the itb test case session uuid)",
+							"host": [
+								"{{nationalDispatcher_environment_url}}"
+							],
+							"path": [
+								"national-dispatcher",
+								"datasets",
+								":dataset_id"
+							],
+							"query": [
+								{
+									"key": "itbId",
+									"value": "Session ID (this is the itb test case session uuid)"
+								}
+							],
+							"variable": [
+								{
+									"key": "dataset_id",
+									"value": "the uuid of the dataset to be deleted"
+								}
+							]
+						},
+						"description": "This Delete request is sent to National Dispatcher.\n\nNote: You will have to provide:\n\n- This request inherits its authorization from the parent folder. Update the parent Authorization Key (`X-API-Key`) to match the target National Dispatcher. The same key is used by all requests targeting National Dispatcher endpoints.\n    \n- The Session ID of the test case, in the query parameter. ( The Session ID can be retrieved at the initiation of the testcase in ITB. And is also displayed in a pop-up window during the initial stages of the test execution).\n    \n- The Dataset ID, in the \"dataset_Id\" path variable. (The Dataset ID is provided in a pop-up window during the initial stages of the test execution)."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Enforcement Measures",
+			"item": [
+				{
+					"name": "Create Enforcement Measure",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {}
+					},
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"decisionNo\": \"decisionNo\",\r\n    \"reportingAuthority\": \"reportingAuthority\",\r\n    \"enforcementMeasureType\": \"enforcementMeasureType\",\r\n    \"enforcementMeasureTarget\": \"DATA_USER\",\r\n    \"targetName\": \"targetName\",\r\n    \"adoptionDate\": \"2026-06-08\",\r\n    \"expiryDate\": \"2026-06-12\",\r\n    \"enforcementMeasureStatus\": \"Active\",\r\n    \"legalBasis\": \"legalBasis\",\r\n    \"referenceAdministrativeDecision\": \"referenceAdministrativeDecision\",\r\n    \"publicDecisionLink\": \"https://www.google.com/\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{nationalDispatcher_environment_url}}/national-dispatcher/enforcement-measures?itbId=Session ID (this is the itb test case session uuid)",
+							"host": [
+								"{{nationalDispatcher_environment_url}}"
+							],
+							"path": [
+								"national-dispatcher",
+								"enforcement-measures"
+							],
+							"query": [
+								{
+									"key": "itbId",
+									"value": "Session ID (this is the itb test case session uuid)"
+								}
+							]
+						},
+						"description": "This request sends a valid Enforcement Measure to National Dispatcher.\n\nNote: You will have to provide:\n\n- This request inherits its authorization from the parent folder. Update the parent Authorization Key (`X-API-Key`) to match the target National Dispatcher. The same key is used by all requests targeting National Dispatcher endpoints.\n    \n- The Session ID of the test case, in the query parameter. ( The Session ID can be retrieved at the initiation of the testcase in ITB. And is also displayed in a pop-up window during the initial stages of the test execution).\n    \n- An Enforcement Measure in the request body."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Enforcement Measure",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {}
+					},
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"decisionNo\": \"decisionNo\",\r\n  \"reportingAuthority\": \"reportingAuthority\",\r\n  \"enforcementMeasureType\": \"enforcementMeasureType\",\r\n  \"enforcementMeasureTarget\": \"DATA_USER\",\r\n  \"targetName\": \"targetName\",\r\n  \"adoptionDate\": \"2026-06-08\",\r\n  \"expiryDate\": \"2026-06-12\",\r\n  \"enforcementMeasureStatus\": \"Active\",\r\n  \"legalBasis\": \"legalBasis\",\r\n  \"referenceAdministrativeDecision\": \"referenceAdministrativeDecision\",\r\n  \"publicDecisionLink\": \"https://www.google.com/\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{nationalDispatcher_environment_url}}/national-dispatcher/enforcement-measures/:enforcementMeasureId?itbId=Session ID (this is the itb test case session uuid)",
+							"host": [
+								"{{nationalDispatcher_environment_url}}"
+							],
+							"path": [
+								"national-dispatcher",
+								"enforcement-measures",
+								":enforcementMeasureId"
+							],
+							"query": [
+								{
+									"key": "itbId",
+									"value": "Session ID (this is the itb test case session uuid)"
+								}
+							],
+							"variable": [
+								{
+									"key": "enforcementMeasureId",
+									"value": "the uuid of the enforcement measure to be updated"
+								}
+							]
+						},
+						"description": "This request sends an updated valid Enforcement Measure to National Dispatcher.\n\nNote: You will have to provide:\n\n- This request inherits its authorization from the parent folder. Update the parent Authorization Key (`X-API-Key`) to match the target National Dispatcher. The same key is used by all requests targeting National Dispatcher endpoints.\n    \n- The Session ID of the test case, in the query parameter. ( The Session ID can be retrieved at the initiation of the testcase in ITB. And is also displayed in a pop-up window during the initial stages of the test execution).\n    \n- The Enforcement Measure ID, in the \"enforcementMeasureId\" path variable. (The Enforcement MeasureID is provided in a pop-up window during the initial stages of the test execution).\n    \n- An updated valid Enforcement Measure in the request body."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Enforcement Measure",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"content-type": true
+						}
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{nationalDispatcher_environment_url}}/national-dispatcher/enforcement-measures/:enforcementMeasureId?itbId=Session ID (this is the itb test case session uuid)",
+							"host": [
+								"{{nationalDispatcher_environment_url}}"
+							],
+							"path": [
+								"national-dispatcher",
+								"enforcement-measures",
+								":enforcementMeasureId"
+							],
+							"query": [
+								{
+									"key": "itbId",
+									"value": "Session ID (this is the itb test case session uuid)"
+								}
+							],
+							"variable": [
+								{
+									"key": "enforcementMeasureId",
+									"value": "the uuid of the enforcement measure to be deleted"
+								}
+							]
+						},
+						"description": "This Delete request is sent to National Dispatcher.\n\nNote: You will have to provide:\n\n- This request inherits its authorization from the parent folder. Update the parent Authorization Key (`X-API-Key`) to match the target National Dispatcher. The same key is used by all requests targeting National Dispatcher endpoints.\n    \n- The Session ID of the test case, in the query parameter. ( The Session ID can be retrieved at the initiation of the testcase in ITB. And is also displayed in a pop-up window during the initial stages of the test execution).\n    \n- The Enforcement Measure ID, in the \"enforcementMeasureId\" path variable. (The Enforcement Measure ID is provided in a pop-up window during the initial stages of the test execution)."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Biennial",
+			"item": [
+				{
+					"name": "Create Biennial Report",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {}
+					},
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"reportingPeriod\": \"2027-2028\",\r\n    \"biennialReport\": {\r\n        \"overviewOfHealthData\": {\r\n            \"dataAccess\": {\r\n                \"applicationsSubmitted\": 120,\r\n                \"applicationsAssessed\": 115,\r\n                \"permitsIssued\": 100,\r\n                \"applicationsRefused\": 15,\r\n                \"explanationRefused\": \"Applications were refused due to insufficient legal basis or incomplete documentation.\"\r\n            },\r\n            \"dataRequest\": {\r\n                \"applicationsSubmitted\": 95,\r\n                \"applicationsAssessed\": 90,\r\n                \"permitsIssued\": 82,\r\n                \"applicationsRefused\": 8,\r\n                \"commentsOnApplication\": \"Most requests were processed successfully with minor clarifications required.\",\r\n                \"numberOfDataAccessApplicationsTransformed\": 5\r\n            },\r\n            \"applicantType\": {\r\n                \"legalHealthData\": 75,\r\n                \"naturalHealthData\": 20\r\n            },\r\n            \"perDataPurposeDataAccess\": {\r\n                \"scientific\": 50,\r\n                \"publicHealth\": 30,\r\n                \"policy\": 25,\r\n                \"regulatory\": 15\r\n            },\r\n            \"perDataPurposeDataRequest\": {\r\n                \"scientific\": 40,\r\n                \"publicHealth\": 25,\r\n                \"policy\": 20,\r\n                \"regulatory\": 10\r\n            },\r\n            \"perCategoryDataAccess\": {\r\n                \"professionalStatus\": 20,\r\n                \"ehr\": 50,\r\n                \"registries\": 30,\r\n                \"healthFactors\": 20\r\n            },\r\n            \"perCategoryDataRequest\": {\r\n                \"professionalStatus\": 15,\r\n                \"ehr\": 40,\r\n                \"registries\": 25,\r\n                \"healthFactors\": 15\r\n            },\r\n            \"summaryOfResults\": \"The majority of applications were approved, supporting research and public health initiatives.\",\r\n            \"commentsOnDataRequest\": \"Demand for EHR and registry data remains consistently high.\"\r\n        },\r\n        \"regulatoryCompliance\": {\r\n            \"adminFinesUsersCount\": 3,\r\n            \"adminFinesUsersAmount\": 25000,\r\n            \"excludedDataUsersCount\": 1,\r\n            \"revokedPermitsCount\": 2,\r\n            \"adminFinesHoldersCount\": 1,\r\n            \"adminFinesHoldersAmount\": 10000,\r\n            \"complianceSummary\": \"Overall compliance levels were high with isolated enforcement actions.\",\r\n            \"monitoringActionsCount\": 18,\r\n            \"monitoringSummary\": \"Routine monitoring focused on access controls and data minimization practices.\",\r\n            \"breachesFoundCount\": 4,\r\n            \"breachesSummary\": \"Most breaches involved procedural errors rather than malicious activity.\",\r\n            \"correctiveMeasuresCount\": 12,\r\n            \"correctiveMeasuresSummary\": \"Corrective actions included staff training and system enhancements.\",\r\n            \"legalIssuesCount\": 2,\r\n            \"legalIssuesSummary\": \"Two cases required legal review regarding cross-border data transfers.\"\r\n        },\r\n        \"auditsOnHealthDataUsers\": {\r\n            \"numberOfAudits\": 25,\r\n            \"auditAreas\": \"Data governance, security controls, access management, retention policies\",\r\n            \"numberOfNonComplianceIssues\": 7,\r\n            \"nonComplianceTypology\": \"Insufficient logging, delayed reporting, incomplete documentation\",\r\n            \"auditSummary\": \"Audits confirmed strong compliance with minor deficiencies requiring remediation.\",\r\n            \"numberOfCorrectiveActions\": 10\r\n        },\r\n        \"auditsSecureEnvironments\": {\r\n            \"speAuditsTotalCount\": 12,\r\n            \"speInternalAuditsCount\": 8,\r\n            \"speThirdPartyAuditsCount\": 4\r\n        },\r\n        \"exerciseOfRights\": {\r\n            \"personalHealthDataOptOutsCount\": 350,\r\n            \"complaintsReportedCount\": 28\r\n        },\r\n        \"stakeholderEngagement\": {\r\n            \"trainingProgrammesCount\": 14,\r\n            \"awarenessCampaignsCount\": 6,\r\n            \"engagementActivitiesSummary\": \"Workshops, webinars, stakeholder consultations, and public information sessions.\",\r\n            \"stakeholderTypesEngaged\": \"Researchers, healthcare providers, regulators, patient organizations, industry representatives\"\r\n        },\r\n        \"revenuesFromPermits\": {\r\n            \"dataRequestProcessingFeesAmount\": 75000,\r\n            \"dataAccessProcessingFeesAmount\": 120000,\r\n            \"dataPermitsRevenueAmount\": 195000\r\n        },\r\n        \"timelinessFulfilment\": {\r\n            \"avgProcessingTimeAccessAppDays\": 18,\r\n            \"avgProcessingTimeRequestAppDays\": 12,\r\n            \"timelinessExplanation\": \"Processing times improved through workflow automation and additional staffing.\",\r\n            \"fastTrackApplicationsCount\": 22,\r\n            \"longestProcessingTimeRecorded\": 65\r\n        },\r\n        \"dataQualityLabels\": {\r\n            \"numberOfLabelsPublished\": 48\r\n        },\r\n        \"policyOutputs\": {\r\n            \"peerReviewedPublicationsCount\": 32,\r\n            \"policyDocumentsCount\": 11,\r\n            \"regulatoryProceduresCount\": 5,\r\n            \"researchPolicySummary\": \"Health data supported multiple research studies and informed regulatory decision-making.\"\r\n        },\r\n        \"digitalSolutions\": {\r\n            \"digitalHealthProductsDevelopedCount\": 9,\r\n            \"digitalHealthAiProductsDevelopedCount\": 3,\r\n            \"digitalHealthProductsSummary\": \"Solutions included patient monitoring platforms, predictive analytics tools, and AI-assisted clinical decision support systems.\"\r\n        }\r\n    }\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{nationalDispatcher_environment_url}}/national-dispatcher/biennial?itbId=Session ID (this is the itb test case session uuid)",
+							"host": [
+								"{{nationalDispatcher_environment_url}}"
+							],
+							"path": [
+								"national-dispatcher",
+								"biennial"
+							],
+							"query": [
+								{
+									"key": "itbId",
+									"value": "Session ID (this is the itb test case session uuid)"
+								}
+							]
+						},
+						"description": "This request sends a valid Biennial Report to National Dispatcher.\n\nNote: You will have to provide:\n\n- This request inherits its authorization from the parent folder. Update the parent Authorization Key (`X-API-Key`) to match the target National Dispatcher. The same key is used by all requests targeting National Dispatcher endpoints.\n    \n- The Session ID of the test case, in the query parameter. ( The Session ID can be retrieved at the initiation of the testcase in ITB. And is also displayed in a pop-up window during the initial stages of the test execution).\n    \n- A Biennial Report in the request body."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Biennial Report",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {}
+					},
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"reportingPeriod\": \"2027-2028\",\r\n    \"biennialReport\": {\r\n        \"overviewOfHealthData\": {\r\n            \"dataAccess\": {\r\n                \"applicationsSubmitted\": 120,\r\n                \"applicationsAssessed\": 115,\r\n                \"permitsIssued\": 100,\r\n                \"applicationsRefused\": 15,\r\n                \"explanationRefused\": \"Applications were refused due to insufficient legal basis or incomplete documentation.\"\r\n            },\r\n            \"dataRequest\": {\r\n                \"applicationsSubmitted\": 95,\r\n                \"applicationsAssessed\": 90,\r\n                \"permitsIssued\": 82,\r\n                \"applicationsRefused\": 8,\r\n                \"commentsOnApplication\": \"Most requests were processed successfully with minor clarifications required.\",\r\n                \"numberOfDataAccessApplicationsTransformed\": 5\r\n            },\r\n            \"applicantType\": {\r\n                \"legalHealthData\": 75,\r\n                \"naturalHealthData\": 20\r\n            },\r\n            \"perDataPurposeDataAccess\": {\r\n                \"scientific\": 50,\r\n                \"publicHealth\": 30,\r\n                \"policy\": 25,\r\n                \"regulatory\": 15\r\n            },\r\n            \"perDataPurposeDataRequest\": {\r\n                \"scientific\": 40,\r\n                \"publicHealth\": 25,\r\n                \"policy\": 20,\r\n                \"regulatory\": 10\r\n            },\r\n            \"perCategoryDataAccess\": {\r\n                \"professionalStatus\": 20,\r\n                \"ehr\": 50,\r\n                \"registries\": 30,\r\n                \"healthFactors\": 20\r\n            },\r\n            \"perCategoryDataRequest\": {\r\n                \"professionalStatus\": 15,\r\n                \"ehr\": 40,\r\n                \"registries\": 25,\r\n                \"healthFactors\": 15\r\n            },\r\n            \"summaryOfResults\": \"The majority of applications were approved, supporting research and public health initiatives.\",\r\n            \"commentsOnDataRequest\": \"Demand for EHR and registry data remains consistently high.\"\r\n        },\r\n        \"regulatoryCompliance\": {\r\n            \"adminFinesUsersCount\": 3,\r\n            \"adminFinesUsersAmount\": 25000,\r\n            \"excludedDataUsersCount\": 1,\r\n            \"revokedPermitsCount\": 2,\r\n            \"adminFinesHoldersCount\": 1,\r\n            \"adminFinesHoldersAmount\": 10000,\r\n            \"complianceSummary\": \"Overall compliance levels were high with isolated enforcement actions.\",\r\n            \"monitoringActionsCount\": 18,\r\n            \"monitoringSummary\": \"Routine monitoring focused on access controls and data minimization practices.\",\r\n            \"breachesFoundCount\": 4,\r\n            \"breachesSummary\": \"Most breaches involved procedural errors rather than malicious activity.\",\r\n            \"correctiveMeasuresCount\": 12,\r\n            \"correctiveMeasuresSummary\": \"Corrective actions included staff training and system enhancements.\",\r\n            \"legalIssuesCount\": 2,\r\n            \"legalIssuesSummary\": \"Two cases required legal review regarding cross-border data transfers.\"\r\n        },\r\n        \"auditsOnHealthDataUsers\": {\r\n            \"numberOfAudits\": 25,\r\n            \"auditAreas\": \"Data governance, security controls, access management, retention policies\",\r\n            \"numberOfNonComplianceIssues\": 7,\r\n            \"nonComplianceTypology\": \"Insufficient logging, delayed reporting, incomplete documentation\",\r\n            \"auditSummary\": \"Audits confirmed strong compliance with minor deficiencies requiring remediation.\",\r\n            \"numberOfCorrectiveActions\": 10\r\n        },\r\n        \"auditsSecureEnvironments\": {\r\n            \"speAuditsTotalCount\": 12,\r\n            \"speInternalAuditsCount\": 8,\r\n            \"speThirdPartyAuditsCount\": 4\r\n        },\r\n        \"exerciseOfRights\": {\r\n            \"personalHealthDataOptOutsCount\": 350,\r\n            \"complaintsReportedCount\": 28\r\n        },\r\n        \"stakeholderEngagement\": {\r\n            \"trainingProgrammesCount\": 14,\r\n            \"awarenessCampaignsCount\": 6,\r\n            \"engagementActivitiesSummary\": \"Workshops, webinars, stakeholder consultations, and public information sessions.\",\r\n            \"stakeholderTypesEngaged\": \"Researchers, healthcare providers, regulators, patient organizations, industry representatives\"\r\n        },\r\n        \"revenuesFromPermits\": {\r\n            \"dataRequestProcessingFeesAmount\": 75000,\r\n            \"dataAccessProcessingFeesAmount\": 120000,\r\n            \"dataPermitsRevenueAmount\": 195000\r\n        },\r\n        \"timelinessFulfilment\": {\r\n            \"avgProcessingTimeAccessAppDays\": 18,\r\n            \"avgProcessingTimeRequestAppDays\": 12,\r\n            \"timelinessExplanation\": \"Processing times improved through workflow automation and additional staffing.\",\r\n            \"fastTrackApplicationsCount\": 22,\r\n            \"longestProcessingTimeRecorded\": 65\r\n        },\r\n        \"dataQualityLabels\": {\r\n            \"numberOfLabelsPublished\": 48\r\n        },\r\n        \"policyOutputs\": {\r\n            \"peerReviewedPublicationsCount\": 32,\r\n            \"policyDocumentsCount\": 11,\r\n            \"regulatoryProceduresCount\": 5,\r\n            \"researchPolicySummary\": \"Health data supported multiple research studies and informed regulatory decision-making.\"\r\n        },\r\n        \"digitalSolutions\": {\r\n            \"digitalHealthProductsDevelopedCount\": 9,\r\n            \"digitalHealthAiProductsDevelopedCount\": 3,\r\n            \"digitalHealthProductsSummary\": \"Solutions included patient monitoring platforms, predictive analytics tools, and AI-assisted clinical decision support systems.\"\r\n        }\r\n    }\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{nationalDispatcher_environment_url}}/national-dispatcher/biennial?itbId=Session ID (this is the itb test case session uuid)",
+							"host": [
+								"{{nationalDispatcher_environment_url}}"
+							],
+							"path": [
+								"national-dispatcher",
+								"biennial"
+							],
+							"query": [
+								{
+									"key": "itbId",
+									"value": "Session ID (this is the itb test case session uuid)"
+								}
+							]
+						},
+						"description": "This request sends an updated valid Biennial Report to National Dispatcher.\n\nNote: You will have to provide:\n\n- This request inherits its authorization from the parent folder. Update the parent Authorization Key (`X-API-Key`) to match the target National Dispatcher. The same key is used by all requests targeting National Dispatcher endpoints.\n    \n- The Session ID of the test case, in the query parameter. ( The Session ID can be retrieved at the initiation of the testcase in ITB. And is also displayed in a pop-up window during the initial stages of the test execution).\n    \n- An updated valid Biennial Report in the request body."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Application",
+			"item": [
+				{
+					"name": "Get Applications List",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"content-type": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{nationalDispatcher_environment_url}}/national-dispatcher/applications",
+							"host": [
+								"{{nationalDispatcher_environment_url}}"
+							],
+							"path": [
+								"national-dispatcher",
+								"applications"
+							]
+						},
+						"description": "This GET request is sent to National Dispatcher, in order to retrieve the list with the Application Forms that have been received in the National Dispatcher endpoint.\n\nNote: You will have to provide:\n\n- This request inherits its authorization from the parent folder. Update the parent Authorization Key (`X-API-Key`) to match the target National Dispatcher. The same key is used by all requests targeting National Dispatcher endpoints."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Application",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"content-type": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{nationalDispatcher_environment_url}}/national-dispatcher/applications/:applicationId",
+							"host": [
+								"{{nationalDispatcher_environment_url}}"
+							],
+							"path": [
+								"national-dispatcher",
+								"applications",
+								":applicationId"
+							],
+							"variable": [
+								{
+									"key": "applicationId",
+									"value": "Application ID (this is the id of the application to retrieve)"
+								}
+							]
+						},
+						"description": "This GET request is sent to National Dispatcher, in order to retrieve a specific Application Form that has been received in the National Dispatcher endpoint.\n\nNote: You will have to provide:\n\n- Authorization Key:\n    \n    - This request inherits its authorization from the parent folder. Update the parent Authorization Key (`X-API-Key`) to match the target National Dispatcher. The same key is used by all requests targeting National Dispatcher endpoints.\n        \n- Application ID: This should be used in the `\"applicationId\"` path variable.\n    \n    - Run the **'**GET APPLICATION LIST**'** request from this collection. The Application ID will appear in the last object of the JSON array in the response (i.e., the most recent application).\n        \n    - Alternatively, you can find the Application ID in the test case logs. Look for the log entry with the tag: `\"Generate Application ID: \".`"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Track Outgoing Message",
+			"item": [
+				{
+					"name": "Track Outgoing Message By DB Id",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"content-type": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{nationalDispatcher_environment_url}}/national-dispatcher/trackOutgoingMessage/byDbId/:dbId",
+							"host": [
+								"{{nationalDispatcher_environment_url}}"
+							],
+							"path": [
+								"national-dispatcher",
+								"trackOutgoingMessage",
+								"byDbId",
+								":dbId"
+							],
+							"variable": [
+								{
+									"key": "dbId",
+									"value": "Database ID (the mongo id of the outgoing message record)"
+								}
+							]
+						},
+						"description": "This GET request is sent to National Dispatcher, in order to retrieve the outgoing message from the National Dispatcher endpoint.\n\nFrom the response of this request, you will need to retrieve the Domibus Message ID and provide it to ITB test case.\n\nNote: You will have to provide:\n\n- This request inherits its authorization from the parent folder. Update the parent Authorization Key (`X-API-Key`) to match the target National Dispatcher. The same key is used by all requests targeting National Dispatcher endpoints.\n    \n- The Database Id of the response of the CRUD request in the \"dbId\" path variable."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Verification Report",
+			"item": [
+				{
+					"name": "Get Incoming Verification Reports By Correlation Id",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"content-type": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{nationalDispatcher_environment_url}}/national-dispatcher/incomingVerifications/:correlationId",
+							"host": [
+								"{{nationalDispatcher_environment_url}}"
+							],
+							"path": [
+								"national-dispatcher",
+								"incomingVerifications",
+								":correlationId"
+							],
+							"variable": [
+								{
+									"key": "correlationId",
+									"value": "Correlation ID (this is the dommibus message id of the incomming verification message)"
+								}
+							]
+						},
+						"description": "This GET request is sent to National Dispatcher, to retrieve the report message received from its endpoint.\n\nNote: You will have to provide:\n\n- This request inherits its authorization from the parent folder. Update the parent Authorization Key (`X-API-Key`) to match the target National Dispatcher. The same key is used by all requests targeting National Dispatcher endpoints.\n    \n- The Correlation ID, which is the Domibus Message ID from the outgoing message. The Correlation ID also provided by ITB.\n    \n- From the response of this GET request, you will need to retrieve the Domibus Message ID, the Report Status or the error code ( depends of the test case ) and provide it to ITB test case."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Domibus",
+			"item": [
+				{
+					"name": "Send Message to National Domibus",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Enter the Domibus plug-in password",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "Enter the Domibus plug-in username",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:ns=\"http://docs.oasis-open.org/ebxml-msg/ebms/v3.0/ns/core/200704/\" xmlns:eu=\"http://eu.domibus.wsplugin/\">\r\n   <soap:Header>\r\n      <ns:Messaging>\r\n         <ns:UserMessage mpc=\"http://docs.oasis-open.org/ebxml-msg/ebms/v3.0/ns/core/200704/defaultMPC\">\r\n            <ns:PartyInfo>\r\n               <ns:From>\r\n                  <ns:PartyId type=\"urn:oasis:names:tc:ebcore:partyid-type:unregistered\">HERE GIVE THE PARTY ID OF THE NATIONAL DOMIBUS</ns:PartyId>\r\n                  <ns:Role>http://docs.oasis-open.org/ebxml-msg/ebms/v3.0/ns/core/200704/initiator</ns:Role>\r\n               </ns:From>\r\n               <ns:To>\r\n                  <ns:PartyId type=\"urn:oasis:names:tc:ebcore:partyid-type:unregistered\">HERE GIVE THE PARTY ID OF THE EU DOMIBUS</ns:PartyId>\r\n                  <ns:Role>http://docs.oasis-open.org/ebxml-msg/ebms/v3.0/ns/core/200704/responder</ns:Role>\r\n               </ns:To>\r\n            </ns:PartyInfo>\r\n            <ns:CollaborationInfo>\r\n               <ns:Service type=\"tc1\">bdx:noprocess</ns:Service>\r\n               <ns:Action>TC1Leg1</ns:Action>\r\n            </ns:CollaborationInfo>\r\n            <ns:MessageProperties>\r\n               <ns:Property name=\"originalSender\">urn:oasis:names:tc:ebcore:partyid-type:unregistered:C1</ns:Property>\r\n               <ns:Property name=\"finalRecipient\">urn:oasis:names:tc:ebcore:partyid-type:unregistered:C4</ns:Property>\r\n            </ns:MessageProperties>\r\n            <ns:PayloadInfo>\r\n               <ns:PartInfo href=\"cid:message\">\r\n                  <ns:PartProperties>\r\n                     <ns:Property name=\"MimeType\">text/xml</ns:Property>\r\n                  </ns:PartProperties>\r\n               </ns:PartInfo>\r\n            </ns:PayloadInfo>\r\n            <ns:ProcessingType>PUSH</ns:ProcessingType>\r\n         </ns:UserMessage>\r\n      </ns:Messaging>\r\n   </soap:Header>\r\n   <soap:Body>\r\n      <eu:submitRequest>\r\n         <payload payloadId=\"cid:message\" contentType=\"text/xml\">\r\n         \t<value>PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPGhlbGxvPndvcmxkPC9oZWxsbz4=</value>\r\n         </payload>\r\n      </eu:submitRequest>\r\n   </soap:Body>\r\n</soap:Envelope>",
+							"options": {
+								"raw": {
+									"language": "xml"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{nationalDomibus_environment_url}}/domibus/services/wsplugin",
+							"host": [
+								"{{nationalDomibus_environment_url}}"
+							],
+							"path": [
+								"domibus",
+								"services",
+								"wsplugin"
+							]
+						},
+						"description": "This POST request is sent to National Domibus a simple message, and the Domibus responds with the Message ID of the of the AS4 message communication flow (eDelivery).\n\nNote: You will have to provide:\n\n- Basic Authentication: the Username is the Domibus plug-in username, and the password is the Domibus Plug-in password.\n    \n- A SOAP Envelope to the request body which includes the headers and the body of the message. This SOAP Envelope is provided by ITB."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Application Activity Operations Status-Decision-Permit-Secondary Use",
+			"item": [
+				{
+					"name": "Get Application Activity",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{nationalDispatcher_environment_url}}/national-dispatcher/incoming-application-activities/byMessageId?messageId=This is the Domibus Message ID of the Application activity flow",
+							"host": [
+								"{{nationalDispatcher_environment_url}}"
+							],
+							"path": [
+								"national-dispatcher",
+								"incoming-application-activities",
+								"byMessageId"
+							],
+							"query": [
+								{
+									"key": "messageId",
+									"value": "This is the Domibus Message ID of the Application activity flow"
+								}
+							]
+						},
+						"description": "Instructions:\n\nThis GET request is sent to the National Dispatcher to retrieve the status of a specific application that has been received by the National Dispatcher endpoint.EndFragment\n\nRequirements:\n\n1. **Authorization Key**:\n    \n    1. This request inherits its authorization from the parent folder. Update the parent Authorization Key (`X-API-Key`) to match the target National Dispatcher. The same key is used by all requests targeting National Dispatcher endpoints.\n        \n2. **Message ID**: Provide the Message ID as a query parameter. This identifies the specific application to retrieve.\n    \n\nExecution:\n\n- When executing the request, retrieve the following information from the response:\n    \n    - Application status\n        \n    - Decision status\n        \n    - Permit status\n        \n- The expected values are described in the ITB documentation and are also displayed in the pop-up window during the test execution. Follow the instructions provided there."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Application Status",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"string\",\n  \"application_id\": \"string\",\n  \"statusPayload\": {\n    \"additionalInformation\": {\n      \"source\": [\n        {}\n      ]\n    },\n    \"formVersion\": 1,\n    \"requestingDate\": \"2025-10-13T12:00:00.000000000Z\",\n    \"reason\": \"string\",\n    \"date\": \"2019-08-24\"\n  }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{nationalDispatcher_environment_url}}/applications/status?itbId=Session ID (this is the itb test case session uuid)",
+							"host": [
+								"{{nationalDispatcher_environment_url}}"
+							],
+							"path": [
+								"applications",
+								"status"
+							],
+							"query": [
+								{
+									"key": "itbId",
+									"value": "Session ID (this is the itb test case session uuid)"
+								}
+							]
+						},
+						"description": "Instructions:\n\n1. This request inherits its authorization from the parent folder. Update the parent Authorization Key (`X-API-Key`) to match the target National Dispatcher. The same key is used by all requests targeting National Dispatcher endpoints.\n    \n2. Provide the Session ID of the test case as a query parameter.  \n    The Session ID is generated when the test case is initiated in ITB  \n    and is also displayed in a pop-up containing the test execution  \n    assistance information.\n    \n3. For each request for each test session, the ITB provides all the required values for the request body.\n    \n4. Copy the entire request body, replace the placeholder values  \n    with the values provided by ITB, and paste it directly into Postman.\n    \n5. Only one application status update is allowed per request."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Application Decision",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"DECISION_ISSUED\",\n  \"application_id\": \"string\",\n  \"decisions\": [\n    {\n      \"dataset_id\": \"string\",\n      \"decision\": \"string\",\n\n      // Conditionally used fields\n      \"decision_reason\": \"string\",\n      \"decision_reference_number\": \"string\",\n\n      \"decision_file\": \"string\",\n      \"decision_file_name\": \"string\",\n      \"support_file\": \"string\",\n      \"support_file_name\": \"string\",\n\n      \"clarificationsResponse\": \"string\",\n      \"clarificationsResponseDocumentation\": {\n        \"fileName\": \"string\",\n        \"base64Content\": \"string\"\n      }\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{nationalDispatcher_environment_url}}/applications/decision?itbId=Session ID (this is the itb test case session uuid)",
+							"host": [
+								"{{nationalDispatcher_environment_url}}"
+							],
+							"path": [
+								"applications",
+								"decision"
+							],
+							"query": [
+								{
+									"key": "itbId",
+									"value": "Session ID (this is the itb test case session uuid)"
+								}
+							]
+						},
+						"description": "Instructions:\n\n1. This request inherits its authorization from the parent folder. Update the parent Authorization Key (`X-API-Key`) to match the target National Dispatcher. The same key is used by all requests targeting National Dispatcher endpoints.\n    \n2. Provide the Session ID of the test case as a query parameter.  \n    The Session ID is generated when the test case is initiated in ITB  \n    and is also displayed in a pop-up containing the test execution  \n    assistance information.\n    \n3. For each request for each test session, the ITB provides all the required values for the request body.\n    \n4. Copy the entire request body, replace the placeholder values  \n    with the values provided by ITB, and paste it directly into Postman.\n    \n5. Only one application status update is allowed per request.\n    \n6. All file fields must contain Base64-encoded content."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Application Permit",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"DATA_PERMIT\",\n  \"application_id\": \"string\",\n  \"permits\": [\n    {\n      \"dataset_id\": \"string\",\n      \"permit_status\": \"string\",\n\n      // Conditionally used fields\n      \"permit_file\": \"string\",\n      \"permit_reference_number\": \"string\",\n      \"permit_start_date\": \"2025-10-13T12:00:00.000Z\",\n      \"permit_expiration_date\": \"2025-10-13T12:00:00.000Z\",\n      \"permit_contact_details\": \"string\",\n\n      \"rejection_file\": \"string\",\n      \"rejection_file_name\": \"string\",\n      \"rejection_reason\": \"string\",\n\n      \"revocation_file\": \"string\",\n      \"revocation_file_name\": \"string\",\n      \"reason\": \"string\"\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{nationalDispatcher_environment_url}}/applications/permit?itbId=Session ID (this is the itb test case session uuid)",
+							"host": [
+								"{{nationalDispatcher_environment_url}}"
+							],
+							"path": [
+								"applications",
+								"permit"
+							],
+							"query": [
+								{
+									"key": "itbId",
+									"value": "Session ID (this is the itb test case session uuid)"
+								}
+							]
+						},
+						"description": "Instructions:\n\n1. This request inherits its authorization from the parent folder. Update the parent Authorization Key (`X-API-Key`) to match the target National Dispatcher. The same key is used by all requests targeting National Dispatcher endpoints.\n    \n2. Provide the Session ID of the test case as a query parameter. The Session ID is generated when the test case is initiated in ITB and is also displayed in a pop-up containing the test execution assistance information.\n    \n3. For each request for each test session, the ITB provides all the required values for the request body.\n    \n4. Copy the entire request body, replace the placeholder values with the values provided by ITB, and paste it directly into Postman.\n    \n5. Ensure that only one application status update is included per request.\n    \n6. Include only the fields relevant to the specific status. Fields that are not applicable must be omitted.\n    \n7. All file fields must contain Base64-encoded content."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Secondary Use",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"application_id\": \"string\",\n  \"secondaryUse\": {\n    \"dataset_id\": \"string\",\n    \"status\": \"string\",\n\n    // Conditionally used fields\n    \"resultsSummaryComment\": \"string\",\n    \"supportingDocumentationComment\": \"string\"\n  }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{nationalDispatcher_environment_url}}/national-dispatcher/applications/secondaryUse?itbId=Session ID (this is the itb test case session uuid)",
+							"host": [
+								"{{nationalDispatcher_environment_url}}"
+							],
+							"path": [
+								"national-dispatcher",
+								"applications",
+								"secondaryUse"
+							],
+							"query": [
+								{
+									"key": "itbId",
+									"value": "Session ID (this is the itb test case session uuid)"
+								}
+							]
+						},
+						"description": "Instructions:\n\n1. This request inherits its authorization from the parent folder. Update the parent Authorization Key (`X-API-Key`) to match the target National Dispatcher. The same key is used by all requests targeting National Dispatcher endpoints.\n    \n2. Provide the Session ID of the test case as a query parameter. The Session ID is generated when the test case is initiated in ITB and is also displayed in a pop-up containing the test execution assistance information.\n    \n3. For each request for each test session, the ITB provides all the required values for the request body.\n    \n4. Copy the entire request body, replace the placeholder values with the values provided by ITB, and paste it directly into Postman.\n    \n5. Ensure that only one application secondary use update is included per request."
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "apikey",
+		"apikey": [
+			{
+				"key": "key",
+				"value": "X-API-Key",
+				"type": "string"
+			},
+			{
+				"key": "value",
+				"value": "Input The National Dispatcher API Key",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "nationalDispatcher_environment_url",
+			"value": "Give the HostName of the National Dispatcher (e.g. \n http://host:port)",
+			"type": "string"
+		},
+		{
+			"key": "nationalDomibus_environment_url",
+			"value": "Give the HostName of the National Domibus (e.g.  http://host:port)",
+			"type": "string"
+		}
+	]
+}

@@ -1,0 +1,275 @@
+{
+	"info": {
+		"_postman_id": "17c230e0-ae0e-4adf-8b39-ab614fc07d5b",
+		"name": "HealthData Central-Dispatcher Starter Kit",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "21371573",
+		"_collection_link": "https://red-meadow-170838.postman.co/workspace/DEFA-api-calls~c695ce65-16a7-47b4-8dab-86813b16197d/collection/21371573-17c230e0-ae0e-4adf-8b39-ab614fc07d5b?action=share&source=collection_link&creator=21371573"
+	},
+	"item": [
+		{
+			"name": "Create Catalog Mapping (GR)",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"recipient\": \"greece_ap\",\r\n  \"catalogIds\": [\"e844e83e-a88f-47dd-a362-bf102d001096\"],\r\n  \"isProduction\": true\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{euDispatcher-api-gateway-docker}}/catalogs",
+					"host": [
+						"{{euDispatcher-api-gateway-docker}}"
+					],
+					"path": [
+						"catalogs"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Update Catalog Mapping By Mongo Id",
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"recipient\": \"greece_ap\",\r\n  \"catalogIds\": [\"e844e83e-a88f-47dd-a362-bf102d001096\"],\r\n  \"isProduction\": true\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{euDispatcher-api-gateway-docker}}/catalogs/:id",
+					"host": [
+						"{{euDispatcher-api-gateway-docker}}"
+					],
+					"path": [
+						"catalogs",
+						":id"
+					],
+					"variable": [
+						{
+							"key": "id",
+							"value": "ID of the resource in mongoDb"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Delete Catalog by Mongo Id",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{euDispatcher-api-gateway-docker}}/catalogs/:catalogue_id",
+					"host": [
+						"{{euDispatcher-api-gateway-docker}}"
+					],
+					"path": [
+						"catalogs",
+						":catalogue_id"
+					],
+					"variable": [
+						{
+							"key": "catalogue_id",
+							"value": "ID of the resource in mongoDb"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Catalog Mapping By Mongo Id",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{euDispatcher-api-gateway-docker}}/catalogs/:id",
+					"host": [
+						"{{euDispatcher-api-gateway-docker}}"
+					],
+					"path": [
+						"catalogs",
+						":id"
+					],
+					"variable": [
+						{
+							"key": "id",
+							"value": "ID of the resource in mongoDb"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Catalog Mapping By Catalog Id",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{euDispatcher-api-gateway-docker}}/catalog/catalogId/:catalogId",
+					"host": [
+						"{{euDispatcher-api-gateway-docker}}"
+					],
+					"path": [
+						"catalog",
+						"catalogId",
+						":catalogId"
+					],
+					"variable": [
+						{
+							"key": "catalogId",
+							"value": "ID of the Catalog"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Catalogs",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{euDispatcher-api-gateway-docker}}/catalogs",
+					"host": [
+						"{{euDispatcher-api-gateway-docker}}"
+					],
+					"path": [
+						"catalogs"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Delete all catalogs",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{euDispatcher-api-gateway-docker}}/catalogs",
+					"host": [
+						"{{euDispatcher-api-gateway-docker}}"
+					],
+					"path": [
+						"catalogs"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"auth": {
+		"type": "apikey",
+		"apikey": [
+			{
+				"key": "value",
+				"value": "47173bdf-bba8-436c-912c-ad12be97ba34",
+				"type": "string"
+			},
+			{
+				"key": "key",
+				"value": "X-API-KEY",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "euDispatcher-api-gateway-docker",
+			"value": "http://localhost:5102",
+			"type": "string"
+		}
+	]
+}

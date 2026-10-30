@@ -1,0 +1,36 @@
+[submodule "services/hdeu-hub-repo"]
+	path = services/hdeu-hub-repo
+	url = https://code.europa.eu/healthdataeu/healthdataeu-eu-dataset-catalogue/hdeu-hub-repo.git
+[submodule "services/hdeu-hub-search"]
+	path = services/hdeu-hub-search
+	url = https://code.europa.eu/healthdataeu/healthdataeu-eu-dataset-catalogue/hdeu-hub-search.git
+[submodule "services/hdeu-hub-ui"]
+	path = services/hdeu-hub-ui
+	url = https://code.europa.eu/healthdataeu/healthdataeu-eu-dataset-catalogue/hdeu-hub-ui.git
+[submodule "services/hdeu-hub-store"]
+	path = services/hdeu-hub-store
+	url = https://code.europa.eu/healthdataeu/healthdataeu-eu-dataset-catalogue/hdeu-hub-store.git
+[submodule "services/hdeu-hub-translation"]
+	path = services/hdeu-hub-translation
+	url = https://code.europa.eu/healthdataeu/healthdataeu-eu-dataset-catalogue/hdeu-hub-translation.git
+[submodule "services/hdeu-access"]
+	path = services/hdeu-access
+	url = https://code.europa.eu/healthdataeu/healthdataeu-eu-dataset-catalogue/hdeu-access.git
+[submodule "services/hdeu-auth"]
+	path = services/hdeu-auth
+	url = https://code.europa.eu/healthdataeu/healthdataeu-eu-dataset-catalogue/hdeu-auth.git
+[submodule "services/hdeu-email"]
+	path = services/hdeu-email
+	url = https://code.europa.eu/healthdataeu/healthdataeu-eu-dataset-catalogue/hdeu-email.git
+[submodule "services/hdeu-hub-statistics"]
+	path = services/hdeu-hub-statistics
+	url = https://code.europa.eu/healthdataeu/healthdataeu-eu-dataset-catalogue/hdeu-hub-statistics.git
+[submodule "services/hdeu-dispatcher"]
+	path = services/hdeu-dispatcher
+	url = https://code.europa.eu/healthdataeu/healthdataeu-eu-dataset-catalogue/hdeu-dispatcher.git
+[submodule "services/healthdataeu-national-infrastructure"]
+	path = services/healthdataeu-national-infrastructure
+	url = https://code.europa.eu/healthdataeu/healthdataeu-national-infrastructure.git
+[submodule "services/hdeu-cms"]
+	path = services/hdeu-cms
+	url = https://code.europa.eu/healthdataeu/healthdataeu-eu-dataset-catalogue/hdeu-cms.git
