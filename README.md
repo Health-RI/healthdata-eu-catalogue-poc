@@ -31,7 +31,7 @@ the parent folder is deeply nested; `git submodule update --init` in a shorter l
 # Windows only, before cloning: hdeu-cms has paths longer than 260 characters
 git config --global core.longpaths true
 
-git clone --recurse-submodules git@github.com:Health-RI/healthdata-eu-catalogue-poc.git
+git clone --recurse-submodules https://github.com/Health-RI/healthdata-eu-catalogue-poc.git
 cd healthdata-eu-catalogue-poc
 cp .env.example .env
 docker compose up --build -d
