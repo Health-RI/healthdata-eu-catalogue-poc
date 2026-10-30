@@ -24,6 +24,9 @@ Keycloak is not included: login uses an external Keycloak, see [keycloak/README.
 
 ## Getting started
 
+On Windows, clone into a short path such as `C:\dev\`. Some submodule clones fail with `'$GIT_DIR' too big` when
+the parent folder is deeply nested; `git submodule update --init` in a shorter location fixes it.
+
 ```shell
 # Windows only, before cloning: hdeu-cms has paths longer than 260 characters
 git config --global core.longpaths true
