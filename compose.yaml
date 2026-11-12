@@ -1,13 +1,18 @@
 # HealthData@EU Central Platform - local proof of concept for Health-RI.
 #
-# Adapted from hdeu-starter-kit (Release 8): local-scenario.yml, domibus/docker-compose-{europe,national}.yaml,
-# crossborder_gateway/docker-compose.yml and drupal_cms/docker-compose.yml, merged into one project.
-# Differences from the starter kit:
+# Adapted from hdeu-starter-kit (Release 8): local-scenario.yml and crossborder_gateway/docker-compose.yml,
+# merged into one project. Its components and configuration match the Azure deployment, module
+# healthdata-eu-catalogue in Health-RI/healthri-infra-as-code: the catalogue plus the central dispatcher
+# without Domibus. Differences from the starter kit:
 #   - no Keycloak container: hdeu-auth and hdeu-access use the external Keycloak configured in .env
-#   - one project, so no start order and no hand-made external networks
-#   - the EU exchange (profile "exchange") and Drupal (profile "cms") are compose profiles,
-#     enabled by default through COMPOSE_PROFILES in .env
+#   - no EU exchange (Domibus, national dispatcher) and no Drupal; the portal loads its editorial
+#     pages from the EU acceptance Drupal
+#   - the central dispatcher runs without Domibus, for its catalogue-mapping API (see hdeu-dispatcher)
 #   - images are built from the git submodules under ./services
+# Differences from Azure, which are about the platform rather than the services: MongoDB is a local
+# replica set (Azure: Cosmos DB for MongoDB vCore), PostgreSQL a local container (Azure: Flexible
+# Server), the shared API keys are the starter kit's (Azure: generated, in Key Vault), the portal runs
+# on plain HTTP, and the services' ports are published for the Postman collections.
 name: healthdata-eu-catalogue-poc
 
 networks:
@@ -24,11 +29,6 @@ networks:
   search-statistic-nw:
   statistics-ui-nw:
   proxy-ui-nw:
-  # EU exchange: both Domibus access points and both dispatchers
-  cross-country-nw:
-  domibus-europe-nw:
-  domibus-national-nw:
-  cms-nw:
 
 services:
   reverse-proxy:
@@ -40,6 +40,10 @@ services:
       - '80:80'
     environment:
       - SERVER_NAME=healthdata-local.com
+    volumes:
+      # Domibus' web-service plugin WSDL, which hdeu-dispatcher reads at startup in place of a
+      # Domibus access point (see hdeu-dispatcher). From the dispatcher's own repository.
+      - ./services/hdeu-dispatcher/hdeu-domibus-client/src/main/resources/wsplugin.wsdl:/etc/nginx/domibus/wsplugin.wsdl:ro
     depends_on:
       - hdeu-hub-ui
       - hdeu-hub-repo
@@ -59,8 +63,9 @@ services:
       context: ./services/hdeu-hub-repo
     ports:
       - "9080:8080"
-      - "5006:5006" # debug port
     volumes:
+      # Holds the API keys, the triplestore and search settings: hub-repo reads its configuration
+      # from this file (which outranks environment variables), not from separate variables.
       - ./config/hub-repo/conf/config.json:/usr/verticles/conf/config.json
       - ./config/hub-repo/profiles/healthdcatap:/usr/verticles/profiles/healthdcatap
     environment:
@@ -68,28 +73,12 @@ services:
       # buffered whole, parsed into a JsonObject tree (3-6x the raw bytes) and, for a dataset with
       # thousands of CSVW variables, sits on top of a Jena model of several hundred thousand
       # triples. Raising the body limit without the heap turns a clean HTTP 413 into an OOM.
-      - JAVA_OPTS=-Xms300m -Xmx3g -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5006
+      - JAVA_OPTS=-Xms300m -Xmx3g
       # 64 MB (default 20 MB). Sized from the translation callback, which is the largest inbound
       # body: ~4.5 KB per CSVW variable (~3.3 KB of translated text plus JSON keys, language tags
       # and skolem IRIs) = ~45 MB for 10,000 variables, plus ~50% headroom. Below 20 MB the callback
       # of a large dataset is rejected with 413 and every translation is silently lost.
       - PIVEAU_HTTP_BODY_LIMIT=67108864
-      - HUB_REPO_API_KEY=7c6a7c98-20e1-4915-ba0c-985b6724560b
-      - HUB_SEARCH_SERVICE_API_KEY=a92b814f-63f8-4a5d-abc7-8710de0d2e86
-      - HUB_SEARCH_SERVICE_URL=hdeu-hub-search
-      - HUB_SEARCH_SERVICE_PORT=8080
-      - TRANSLATION_SERVICE_API_KEY=bc6dba36-e87e-4c27-95ba-ff3777acc703
-      - TRANSLATION_SERVICE_URL=http://hdeu-hub-translation:8080/translation-service
-      - TRANSLATION_SERVICE_CALLBACK_URL=http://hdeu-hub-repo:8080/translation
-      - HUB_STORE_DATA_UPLOAD_URL=http://hdeu-hub-store:8080
-      - HUB_STORE_DATA_UPLOAD_SERVICE_URL=http://hdeu-hub-store:8080
-      - HUB_STORE_DATA_UPLOAD_API_KEY=0e3296cb-5106-4d77-9e9d-25ef9b6eac71
-      - VIRTUOSO_CONFIG_URL=http://virtuoso:8890
-      - VIRTUOSO_CONFIG_USER=dba
-      - VIRTUOSO_CONFIG_PASS=dba
-      - SHADOW_VIRTUOSO_CONFIG_URL=http://shadow-virtuoso:8890
-      - SHADOW_VIRTUOSO_CONFIG_USER=dba
-      - SHADOW_VIRTUOSO_CONFIG_PASS=dba
       - ITB_VALIDATOR_ENDPOINT=https://health-data-itb-rdf-validator.acceptance.data.health.europa.eu/shacl/ehds/api/validate
     depends_on:
       - hdeu-hub-search
@@ -113,22 +102,12 @@ services:
       context: ./services/hdeu-hub-translation
     ports:
       - "8084:8080"
-      - "5004:5004"
     volumes:
+      # Database, eTranslation (mock) and API key settings: the service reads only this file and
+      # the DATABASE / E_TRANSLATION / TRANSLATION_SERVICE variables.
       - ./config/hub-translation/conf/translation-config.json:/usr/verticles/conf/translation-config.json
     environment:
-      - JAVA_OPTS=-Xms300m -Xmx1g -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5004
-      - HUB_TRANSLATION_API_KEY=bc6dba36-e87e-4c27-95ba-ff3777acc703
-      - DB_HOST=statistic-db
-      - DB_PORT=5432
-      - DB_NAME=translations_db
-      - DB_USER=db_user
-      - DB_PASSWORD=wqwdqwefsdaw34%
-      - SSL_MODE=PREFER
-      - E_TRANSLATION_USER=
-      - E_TRANSLATION_PASSWORD=
-      - E_TRANSLATION_CALLBACK=http://localhost:8080
-      - E_TRANSLATION_DOMAIN=SPD
+      - JAVA_OPTS=-Xms300m -Xmx1g
     depends_on:
       - hdeu-hub-repo
       - statistic-db
@@ -162,9 +141,8 @@ services:
       - VITE_STATISTICS_URL=${VITE_STATISTICS_URL:-http://healthdata-local.com/catalogue-statistics/api}
       - VITE_DS_DETAILS_CODE_VALUES_CUTOFF=1
       - VITE_LOCK_INACTIVITY_WARNING_MS=${VITE_LOCK_INACTIVITY_WARNING_MS:-1800000}
-      # Drupal CMS address the portal loads its editorial pages (home, documentation, glossary,
-      # newsletter) from. Defaults to the acceptance Drupal, which has the premade content; set
-      # DRUPAL_URL=http://localhost:8088/ in .env to use the local Drupal (profile "cms") instead.
+      # Drupal CMS the portal loads its editorial pages (home, documentation, glossary, newsletter)
+      # from: the EU acceptance Drupal, which has the premade content.
       - VITE_API_DRUPAL_URL=${DRUPAL_URL:-https://health-data-drupal.acceptance.data.health.europa.eu/}
       - VITE_API_DRUPAL_VISIBILITY_FLAG=true
     depends_on:
@@ -198,7 +176,7 @@ services:
     environment:
       # Heap raised from 1g together with PIVEAU_HUB_SEARCH_HTTP_BODY_LIMIT below - see the same
       # note on hdeu-hub-repo.
-      - JAVA_OPTS=-Xms300m -Xmx3g -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5007
+      - JAVA_OPTS=-Xms300m -Xmx3g
       # 64 MB (default 20 MB). Sized from the dataset index payload: a variable document carries all
       # 28 languages and measures ~3.5 KB, so 10,000 variables is ~36 MB, plus ~50% headroom. The
       # same limit also has to cover the multi-dataset bulk endpoint. Below that the PUT is rejected
@@ -209,7 +187,6 @@ services:
     ports:
       - "8082:8080"
       - "8083:8081"
-      - "5007:5007" # debug port
 
   hdeu-hub-store:
     image: hdeu-hub-store:latest
@@ -228,15 +205,15 @@ services:
     volumes:
       - hub_data_upload:/usr/verticles/simplestore
     environment:
-      - JAVA_OPTS=-Xms300m -Xmx1g -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5009
+      - JAVA_OPTS=-Xms300m -Xmx1g
       - MONGO_DB_URI=mongodb://mongoAdmin:mongoSecret123!@mongodb:27017,mongodb-secondary:27018/?replicaSet=rs0&authSource=admin&readPreference=secondaryPreferred
-      - MONGO_DB=fileuploaderdb
+      # MONGO_DB_NAME, not MONGO_DB: hub-store ignores the latter and falls back to "piveau".
+      - MONGO_DB_NAME=fileuploaderdb
       - HTTP_PORT=8080
       - PIVEAU_STORE_API_KEY=0e3296cb-5106-4d77-9e9d-25ef9b6eac71
       - STORAGE_BACKEND=FS
     ports:
       - "8081:8080"
-      - "5009:5009" # debug port
 
   hdeu-access:
     image: hdeu-access:latest
@@ -252,7 +229,7 @@ services:
     depends_on:
       - mongodb
     environment:
-      - JAVA_OPTS=-Xms300m -Xmx1g -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+      - JAVA_OPTS=-Xms300m -Xmx1g
       - MONGO_DB_URI=mongodb://mongoAdmin:mongoSecret123!@mongodb:27017,mongodb-secondary:27018/?replicaSet=rs0&authSource=admin&readPreference=secondaryPreferred
       - MONGO_DB=healthData-DataAccessDB
       - HTTP_PORT=8080
@@ -260,13 +237,14 @@ services:
       # application is refused by the guard that can explain why rather than by the body handler.
       - HEALTH_DATA_BODY_LIMIT=33554432
       # Largest application accepted for storage. MongoDB's 16 MB BSON limit is hard and applies
-      # again at the central and national dispatchers; 15 MB leaves room for BSON framing.
+      # again at the central dispatcher; 15 MB leaves room for BSON framing.
       - HEALTH_DATA_APPLICATION_STORAGE_LIMIT=15728640
       - HUB_STORE_UPLOAD_DATA_URL=http://hdeu-hub-store:8080
       - DATA_ACCESS_DISPATCHER_INTERVAL=60000
       - DATA_REQUEST_DISPATCHER_INTERVAL=60000
       - DATA_ACCESS_DISPATCHER_MAX_RETRIES=10
       - DATA_REQUEST_DISPATCHER_MAX_RETRIES=10
+      # Catalogue mappings work; sending applications to the EU fails (no Domibus) and is retried.
       - DISPATCHER_URL=http://health-data-dispatcher:5100
       - AUTH_URL=http://hdeu-auth:8080
       - PIVEAU_STORE_API_KEY=0e3296cb-5106-4d77-9e9d-25ef9b6eac71
@@ -307,7 +285,6 @@ services:
       - ENABLE_TRANSLATION=true
     ports:
       - "8085:8080"
-      - "5005:5005" # debug port
     restart: on-failure
 
   hdeu-mail:
@@ -324,14 +301,14 @@ services:
       mongodb:
         condition: service_started
     environment:
-      - JAVA_OPTS=-Xms300m -Xmx1g -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5011
+      - JAVA_OPTS=-Xms300m -Xmx1g
       - MONGO_DB_URI=mongodb://mongoAdmin:mongoSecret123!@mongodb:27017,mongodb-secondary:27018/?replicaSet=rs0&authSource=admin&readPreference=secondaryPreferred
       - MONGO_DB=healthData-mailServerDB
       - HTTP_PORT=1025
       - EMAIL_SERVER_API_KEY=c3b8b49e-9f4b-4c44-8c3b-6b7e56e0c5e3
       # Email mode:
       # - none (default): disable sending
-      # - smtp: use SMTP (MailHog locally or real SMTP if configured)
+      # - smtp: use the SMTP server below
       # - rest: CNS REST API
       - EMAIL_MODE=${EMAIL_MODE:-none}
       - EMAIL_BASE_URL=https://webgate.acceptance.ec.europa.eu/cns/services/rest/v1
@@ -355,18 +332,7 @@ services:
       - MAIL_SMTP_FROM=${MAIL_SMTP_FROM:-${MAIL_SMTP_USERNAME:-}}
     ports:
       - "1025:1025"
-      - "5011:5011"
       - "8087:8087"   # HTTP for serving assets
-
-  # MailHog - Local development/testing SMTP server (host:mailhog, SMTP:1025, UI:8025)
-  mailhog:
-    image: mailhog/mailhog
-    container_name: mailhog
-    networks:
-      mongo-nw: {}
-    ports:
-      - "11025:1025"
-      - "8025:8025"
 
   hdeu-auth:
     image: hdeu-auth:latest
@@ -379,9 +345,9 @@ services:
       ui-repo-nw: {}
       proxy-ui-nw: {}
     environment:
-      - JAVA_OPTS=-Xms300m -Xmx1g -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5010
-      # External Keycloak (see keycloak/README.md). KEYCLOAK_URL is used both by the browser
-      # (login redirect) and by this service (token endpoint), so it must be reachable from both.
+      - JAVA_OPTS=-Xms300m -Xmx1g
+      # External Keycloak. KEYCLOAK_URL is used both by the browser (login redirect) and by this
+      # service (token endpoint), so it must be reachable from both.
       - KEYCLOAK_REALM_ENDPOINT=${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM}
       - KEYCLOAK_ADDRESS=${KEYCLOAK_URL}
       - KEYCLOAK_REALM_NAME=${KEYCLOAK_REALM}
@@ -409,7 +375,6 @@ services:
       - IS_DEV_MODE=true # Keycloak-only login (no EU Login)
     ports:
       - "8086:8080"
-      - "5010:5010" # debug port
 
   opensearch:
     image: opensearchproject/opensearch:1.3.20
@@ -438,18 +403,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
-
-  opensearch-dashboards:
-    image: opensearchproject/opensearch-dashboards:1.3.20
-    container_name: opensearch-dashboards
-    environment:
-      - OPENSEARCH_HOSTS=http://opensearch:9200
-    ports:
-      - "5601:5601"
-    depends_on:
-      - opensearch
-    networks:
-      elastic-nw: {}
 
   # Generates a shared keyfile (used for internal replica-set member authentication)
   # into a named volume with the correct owner/permissions before the nodes start.
@@ -572,7 +525,8 @@ services:
       ui-virtuoso-nw: {}
       proxy-ui-nw: {}
     volumes:
-      - virtuoso:/usr/local/virtuoso-opensource/var/lib/virtuoso/db
+      # The image keeps its database in /database (its VOLUME and working directory).
+      - virtuoso:/database
     environment:
       - DBA_PASSWORD=dba
 
@@ -588,7 +542,7 @@ services:
     networks:
       virtuoso-repo-nw: {}
     volumes:
-      - shadow-virtuoso:/usr/local/virtuoso-opensource/var/lib/virtuoso/db
+      - shadow-virtuoso:/database
     environment:
       - DBA_PASSWORD=dba
 
@@ -643,130 +597,13 @@ services:
       statistic-db-nw: {}
     restart: always
 
-  statistics-db-pgadmin4:
-    container_name: pgadmin4-client
-    image: dpage/pgadmin4
-    ports:
-      - "7080:80"
-    environment:
-      PGADMIN_DEFAULT_EMAIL: pgadmin@eurodyn.com
-      PGADMIN_DEFAULT_PASSWORD: 1qaz#WSX
-    volumes:
-      - pgadmin_data:/var/lib/pgadmin
-      - ./config/postgres/servers.json:/pgadmin4/servers.json
-    networks:
-      statistic-db-nw: {}
-    restart: always
-
-  # ---------------------------------------------------------------------------------------------
-  # EU exchange (profile "exchange"): local simulation of sending to the EU.
-  #
-  #   national-dispatcher-1 -> domibus-national ==AS4==> domibus-europe -> health-data-dispatcher -> hdeu-hub-repo
-  #
-  # The parties europe_ap / greece_ap and their certificates are the starter kit's TEST parties.
-  # The container names below are the hostnames used in the PModes (config/domibus/pmode-current-*.xml)
-  # and in the dispatchers' WSDL_LOCATION - keep them in sync when renaming.
-  # After the first start, upload the PModes and create the plugin users (see README, scripts/domibus-setup.sh).
-  # ---------------------------------------------------------------------------------------------
-
-  domibus-europe-mysql:
-    profiles: ["exchange"]
-    image: code.europa.eu:4567/edelivery/docker/domibus-mysql8:5.1.8
-    container_name: domibus-europe-mysql
-    command: --max-allowed-packet=64M --log-bin-trust-function-creators=1
-    environment:
-      - MYSQL_ROOT_PASSWORD=123456
-      - MYSQL_DATABASE=domibus
-      - MYSQL_USER=edelivery
-      - MYSQL_PASSWORD=edelivery
-    security_opt:
-      - seccomp:unconfined
-    volumes:
-      # Holds the uploaded PMode and the plugin users: do not remove casually (down -v).
-      - domibus_europe_db:/var/lib/mysql
-    ports:
-      - "23306:3306"
-    networks:
-      domibus-europe-nw: {}
-
-  domibus-europe:
-    profiles: ["exchange"]
-    image: code.europa.eu:4567/edelivery/docker/domibus-tomcat9:5.1.8
-    container_name: domibus-europe-tomcati1-1
-    environment:
-      - DB_TYPE=MySQL
-      - DB_HOST=domibus-europe-mysql
-      - DB_PORT=3306
-      - DB_USER=edelivery
-      - DB_PASS=edelivery
-      - LOGGER_LEVEL_ORG_APACHE_CXF=INFO
-      - CHECK_DEFAULT_PASSWD=false
-      - domibus.metrics.sl4j.reporter.enable=false
-      - domibus.metrics.monitor.jms.queues=false
-      - domibus.metrics.monitor.memory=false
-      - domibus.metrics.monitor.gc=false
-      - domibus.metrics.monitor.cached.threads=false
-    ports:
-      - "18080:8080"
-    volumes:
-      - ./config/domibus/domibus-europe:/data/tomcat/conf/domibus
-    depends_on:
-      - domibus-europe-mysql
-    networks:
-      cross-country-nw: {}
-      domibus-europe-nw: {}
-
-  domibus-national-mysql:
-    profiles: ["exchange"]
-    image: code.europa.eu:4567/edelivery/docker/domibus-mysql8:5.1.8
-    container_name: domibus-national-mysql
-    command: --max-allowed-packet=64M --log-bin-trust-function-creators=1
-    environment:
-      - MYSQL_ROOT_PASSWORD=123456
-      - MYSQL_DATABASE=domibus
-      - MYSQL_USER=edelivery
-      - MYSQL_PASSWORD=edelivery
-    security_opt:
-      - seccomp:unconfined
-    volumes:
-      # Holds the uploaded PMode and the plugin users: do not remove casually (down -v).
-      - domibus_national_db:/var/lib/mysql
-    ports:
-      - "13306:3306"
-    networks:
-      domibus-national-nw: {}
-
-  domibus-national:
-    profiles: ["exchange"]
-    image: code.europa.eu:4567/edelivery/docker/domibus-tomcat9:5.1.8
-    container_name: domibus-national-tomcati1-1
-    environment:
-      - DB_TYPE=MySQL
-      - DB_HOST=domibus-national-mysql
-      - DB_PORT=3306
-      - DB_USER=edelivery
-      - DB_PASS=edelivery
-      - LOGGER_LEVEL_ORG_APACHE_CXF=INFO
-      - CHECK_DEFAULT_PASSWD=false
-      - domibus.metrics.sl4j.reporter.enable=false
-      - domibus.metrics.monitor.jms.queues=false
-      - domibus.metrics.monitor.memory=false
-      - domibus.metrics.monitor.gc=false
-      - domibus.metrics.monitor.cached.threads=false
-    ports:
-      - "28080:8080"
-    volumes:
-      - ./config/domibus/domibus-national:/data/tomcat/conf/domibus
-    depends_on:
-      - domibus-national-mysql
-    networks:
-      cross-country-nw: {}
-      domibus-national-nw: {}
-
-  # Central dispatcher: communicates with the Europe Domibus and routes messages to and from the
-  # Central Platform, using the catalogue mapping records in its MongoDB database.
+  # Central dispatcher, for its catalogue-mapping API only: hdeu-access can't create, update, list or
+  # delete a catalogue without it (each catalogue needs a mapping record: Domibus ID, test/live).
+  # There is no Domibus. The dispatcher doesn't start until it has read Domibus' WSDL, so
+  # WSDL_LOCATION points at the WSDL from its own repository, served by the reverse proxy. Every
+  # scheduler sends to or reads from Domibus, so all are off; sending applications to the EU fails
+  # and is retried. With a real access point: point WSDL_LOCATION at it and switch the schedulers on.
   hdeu-dispatcher:
-    profiles: ["exchange"]
     image: hdeu-dispatcher:latest
     container_name: health-data-dispatcher
     build: ./services/hdeu-dispatcher
@@ -777,42 +614,22 @@ services:
       mongo-nw: {}
       ui-repo-nw: {}
       proxy-ui-nw: {}
-      cross-country-nw: {}
     depends_on:
       - mongodb
-      - domibus-europe
+      - reverse-proxy
     environment:
-      - JAVA_OPTS=-Xms300m -Xmx1g -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
-      - DEBUG_OPTS=-Xdebug -agentlib:jdwp=transport=dt_socket,address=5005,suspend=n,server=y
+      - JAVA_OPTS=-Xms300m -Xmx1g
       - MONGO_DB_URI=mongodb://mongoAdmin:mongoSecret123!@mongodb:27017,mongodb-secondary:27018/?replicaSet=rs0&authSource=admin&readPreference=secondaryPreferred
       - MONGO_DB=healthData-DispatcherDB
       - HTTP_PORT=5100
+      # The SOAP endpoint Domibus would deliver incoming messages to.
+      - HEALTH_DATA_DISPATCHER_BACKEND=http://0.0.0.0:5104/backend
+      - WSDL_LOCATION=http://healthdata-local.com/domibus/services/wsplugin?wsdl
       - PIVEAU_STORE_API_KEY=0e3296cb-5106-4d77-9e9d-25ef9b6eac71
-      - DOMIBUS_EUR_USERNAME=eur_user
-      - DOMIBUS_EUR_PASS=Healthdata123456!
-      - WSDL_LOCATION=http://domibus-europe-tomcati1-1:8080/domibus/services/wsplugin?wsdl
       - HUB_STORE_UPLOAD_DATA_URL=http://hdeu-hub-store:8080
-      - CREATE_MESSAGE_SCHEDULER_INTERVAL=60000
-      - STATUS_SYNC_SCHEDULER_INTERVAL=59000
-      - HUB_REPO_SCHEDULER_INTERVAL=60000
-      - INCOMING_APPLICATION_ACTIVITIES_INTERVAL=60000
-      - OUTGOING_APPLICATION_ACTIVITIES_INTERVAL=60000
-      - REPORT_DISPATCHER_SCHEDULER_INTERVAL=60000
-      - DISPATCHER_MAX_RETRIES=10
-      - CREATE_MESSAGE_SCHEDULER_ENABLE=1
-      - STATUS_SYNC_SCHEDULER_ENABLE=1
-      - HUB_REPO_SCHEDULER_ENABLE=1
-      - INCOMING_APPLICATION_ACTIVITIES_ENABLE=1
-      - OUTGOING_APPLICATION_ACTIVITIES_ENABLE=1
-      - BIENNIAL_REPORT_INTERVAL=60000
-      - BIENNIAL_REPORT_ENABLE=1
-      - REPORT_DISPATCHER_SCHEDULER_ENABLE=1
-      - ENFORCEMENT_MEASURES_REPORT_INTERVAL=60000
-      - ENFORCEMENT_MEASURES_REPORT_ENABLE=1
       - HEALTH_DATA_ACCESS_URL=http://hdeu-access:8080
       - HEALTH_DATA_ACCESS_API_KEY=c0107b96-78a1-408e-b05f-a65eb3a3d0a8
       - HEALTH_DATA_DISPATCHER_API_KEY=47173bdf-bba8-436c-912c-ad12be97ba34
-      - HEALTH_DATA_DISPATCHER_BACKEND=http://0.0.0.0:5104/backend
       - HUB_REPO_API_KEY=7c6a7c98-20e1-4915-ba0c-985b6724560b
       - HUB_REPO_URL=http://hdeu-hub-repo:8080
       # Per-attempt timeout for Hub Repo calls. A measured create of a 6,154-variable dataset takes
@@ -820,130 +637,20 @@ services:
       # churn. 180 s sits above the measured p99; the client is async, so the cost is an idle
       # connection, not a thread.
       - HUB_REPO_REQUEST_TIMEOUT_MS=180000
-      - ITB_API_KEY=ITB_API_KEY #ignore this environment variable
-      - ITB_URL=ITB_HOSTNAME #ignore this environment variable
       - ITB_VALIDATOR_ENDPOINT=https://health-data-itb-rdf-validator.acceptance.data.health.europa.eu/shacl/ehds/api/validate
-      - DISPATCHER_EUR_USERNAME=eur_user
-      - DISPATCHER_EUR_PASS=Healthdata123456
+      - DISPATCHER_MAX_RETRIES=10
+      - CREATE_MESSAGE_SCHEDULER_ENABLE=0
+      - STATUS_SYNC_SCHEDULER_ENABLE=0
+      - HUB_REPO_SCHEDULER_ENABLE=0
+      - INCOMING_APPLICATION_ACTIVITIES_ENABLE=0
+      - OUTGOING_APPLICATION_ACTIVITIES_ENABLE=0
+      - REPORT_DISPATCHER_SCHEDULER_ENABLE=0
+      - BIENNIAL_REPORT_ENABLE=0
+      - ENFORCEMENT_MEASURES_REPORT_ENABLE=0
     ports:
       - "5102:5100"
-      - "5104:5104"
-      - "6005:5005" # debugging port
-    # Domibus needs ~3-4 minutes to boot, longer than the dispatcher waits for it before exiting
-    # ("Timed out in deploying verticle"); restart until Domibus is up.
+    # Exits if it can't read the WSDL at startup (e.g. the proxy isn't up yet); restart until it can.
     restart: on-failure
-
-  # National dispatcher: the national side's API for sending datasets (and application activities)
-  # to the EU through the national Domibus.
-  national-dispatcher-1:
-    profiles: ["exchange"]
-    image: hdeu-national-dispatcher:latest
-    build:
-      context: ./services/healthdataeu-national-infrastructure
-      dockerfile: DockerfileNational
-    container_name: national-dispatcher-1
-    logging:
-      options:
-        max-size: "50m"
-    networks:
-      mongo-nw: {}
-      cross-country-nw: {}
-    depends_on:
-      - mongodb
-      - domibus-national
-    environment:
-      - JAVA_OPTS=-Xms300m -Xmx1g -agentlib:jdwp=transport=dt_socket,address=*:5005,suspend=n,server=y
-      - MONGO_DB_URI=mongodb://mongoAdmin:mongoSecret123!@mongodb:27017,mongodb-secondary:27018/?replicaSet=rs0&authSource=admin&readPreference=secondaryPreferred
-      - MONGO_DB=nationalDispatcherDb
-      - HTTP_PORT=5100
-      - NATIONAL_DISPATCHER_BACKEND=http://0.0.0.0:6104/backend
-      - WSDL_LOCATION=http://domibus-national-tomcati1-1:8080/domibus/services/wsplugin?wsdl
-      - DOMIBUS_CENTRAL_NAME=europe_ap
-      - DOMIBUS_NATIONAL_NAME=greece_ap
-      - DOMIBUS_NATIONAL_USERNAME=gre_user
-      - DOMIBUS_NATIONAL_PASSWORD=Healthdata123456!
-      - NATIONAL_DISPATCHER_API_KEY=c0107b96-78a1-408e-b05f-a65eb3a3d0a8
-      - CREATE_MESSAGE_SCHEDULER_INTERVAL=6000
-      - STATUS_SYNC_SCHEDULER_INTERVAL=5900
-      - DISPATCHER_MAX_RETRIES=10
-      - CREATE_MESSAGE_SCHEDULER_ENABLE=1
-      - STATUS_SYNC_SCHEDULER_ENABLE=1
-      - ITB_VALIDATOR_ENDPOINT=https://health-data-itb-rdf-validator.acceptance.data.health.europa.eu/shacl/ehds/api/validate
-      - DISPATCHER_NAT_USERNAME=nat_user
-      - DISPATCHER_NAT_PASS=Healthdata123456
-      - CORS_ALLOWED_ORIGINS=*
-      - OUTGOING_APPLICATION_ACTIVITIES_SCHEDULER_ENABLE=1
-      - OUTGOING_APPLICATION_ACTIVITIES_SCHEDULER_INTERVAL=60000
-    ports:
-      - "6100:5100"
-      - "6104:6104"
-      - "6006:5005" # debugging port
-    # See hdeu-dispatcher: restart until the national Domibus is up.
-    restart: on-failure
-
-  # ---------------------------------------------------------------------------------------------
-  # Drupal CMS (profile "cms"): editorial pages of the portal. The first build takes a while, as it
-  # also downloads and installs the OE theme. After changing Drupal code: docker compose exec drupal drush cr
-  # ---------------------------------------------------------------------------------------------
-
-  drupal:
-    profiles: ["cms"]
-    container_name: drupal
-    build:
-      context: ./services/hdeu-cms
-      dockerfile: Dockerfilelocal
-    ports:
-      - '8088:80'
-    volumes:
-      - './services/hdeu-cms/src/web/modules:/opt/drupal/web/modules'
-      - './services/hdeu-cms/src/web/profiles:/opt/drupal/web/profiles'
-      - './services/hdeu-cms/src/web/sites:/opt/drupal/web/sites'
-      - './services/hdeu-cms/src/web/themes:/opt/drupal/web/themes'
-      - './services/hdeu-cms/src/config:/opt/drupal/config'
-      - type: bind
-        source: ./services/hdeu-cms/src/composer.json
-        target: /opt/drupal/composer.json
-      - type: bind
-        source: ./services/hdeu-cms/src/composer.lock
-        target: /opt/drupal/composer.lock
-    environment:
-      - DRUPAL_DATABASE_NAME=database2
-      - DRUPAL_DATABASE_USERNAME=database2
-      - DRUPAL_DATABASE_PASSWORD=database2
-      - DRUPAL_DATABASE_HOST=mariadb2
-      - DRUPAL_DATABASE_PORT=3306
-      - DRUPAL_SITE_NAME="My Site"
-      - DRUPAL_USERNAME=admin
-      - DRUPAL_PASSWORD=admin
-      - DRUPAL_HASH_SALT='poIA0HFi4K3u6Q0nQUDo3iWyCed8-johzfLG-eab26xB89ZpCHEIMWASteKrTl3ukJwPXXMkAg'
-    networks:
-      cms-nw: {}
-      proxy-ui-nw: {}
-    depends_on:
-      mariadb2:
-        condition: service_healthy
-
-  mariadb2:
-    profiles: ["cms"]
-    image: 'mariadb:12'
-    container_name: mariadb2
-    environment:
-      MARIADB_ROOT_PASSWORD: 'root'
-      MARIADB_DATABASE: 'database2'
-      MARIADB_USER: 'database2'
-      MARIADB_PASSWORD: 'database2'
-    ports:
-      - '3306:3306'
-    volumes:
-      - drupal_db:/var/lib/mysql
-    networks:
-      cms-nw: { }
-    healthcheck:
-      test: ["CMD", "mariadb-admin", "-proot", "ping", "-h", "localhost", "--protocol=tcp"]
-      start_period: 10s
-      interval: 10s
-      timeout: 5s
-      retries: 3
 
 volumes:
   opensearch_data:
@@ -952,9 +659,5 @@ volumes:
   mongo_keyfile:
   virtuoso:
   shadow-virtuoso:
-  pgadmin_data:
   pg_data:
   hub_data_upload:
-  domibus_europe_db:
-  domibus_national_db:
-  drupal_db:

@@ -5,9 +5,14 @@ evaluating as the replacement for its CKAN + Discovery Service dataset catalogue
 
 - **the catalogue**: hub-repo (DCAT/HealthDCAT-AP store, Virtuoso), hub-search (OpenSearch), the portal UI, file
   store, translation, statistics, data access applications and mail;
-- **the EU exchange** (profile `exchange`): a local simulation of sending datasets to the EU through eDelivery,
-  with a national and a Europe Domibus access point and the national and central dispatchers;
-- **Drupal** (profile `cms`) for the portal's editorial pages.
+- **the central dispatcher**, without Domibus: the portal needs its catalogue-mapping API to create, list and delete
+  catalogues. Sending to the EU isn't set up (no Domibus), so its schedulers are off.
+
+Its components and configuration match Health-RI's Azure deployment (module `healthdata-eu-catalogue` in
+[healthri-infra-as-code](https://github.com/Health-RI/healthri-infra-as-code)). The differences are platform ones:
+local MongoDB and PostgreSQL containers instead of Azure's managed databases, the starter kit's fixed API keys
+instead of generated ones, plain HTTP, and the services' ports published for the Postman collections. The portal's
+editorial pages come from the EU acceptance Drupal.
 
 This repository holds configuration only. Each service is built from a git submodule under `services/`, pinned to
 HealthData@EU **Release 8**. The setup is adapted from the HealthData@EU starter kit (see [NOTICE.md](NOTICE.md)).
@@ -15,8 +20,8 @@ Keycloak is not included: login uses an external Keycloak, see [keycloak/README.
 
 ## Requirements
 
-- Docker with Compose v2.20 or later; give Docker **at least 12 GB** of memory, 16 GB if everything runs
-  (Windows/WSL 2: `memory` in `%UserProfile%\.wslconfig`). Measured: about 9 to 10 GB in use with all profiles running.
+- Docker with Compose v2.20 or later; give Docker **at least 12 GB** of memory
+  (Windows/WSL 2: `memory` in `%UserProfile%\.wslconfig`).
 - Around 50 GB of disk space. The first build compiles all Java services with Maven and takes 15 to 30 minutes.
 - Internet access: Maven/npm downloads, Docker images, the EU acceptance validator and Drupal content, and Keycloak.
 - A hosts entry: `127.0.0.1 healthdata-local.com`
@@ -28,28 +33,14 @@ On Windows, clone into a short path such as `C:\dev\`. Some submodule clones fai
 the parent folder is deeply nested; `git submodule update --init` in a shorter location fixes it.
 
 ```shell
-# Windows only, before cloning: hdeu-cms has paths longer than 260 characters
-git config --global core.longpaths true
-
 git clone --recurse-submodules https://github.com/Health-RI/healthdata-eu-catalogue-poc.git
 cd healthdata-eu-catalogue-poc
 cp .env.example .env
 docker compose up --build -d
 ```
 
-Then, only once (the result is kept in the Domibus database volumes):
-
-```shell
-sh scripts/domibus-setup.sh   # uploads the PModes and creates the dispatchers' plugin users
-```
-
-Open http://healthdata-local.com/. Domibus needs 3 to 4 minutes to start; until then the two dispatchers restart a
-few times, which is expected.
-
-### Profiles
-
-`COMPOSE_PROFILES` in `.env` selects the optional parts: `exchange` (Domibus + dispatchers) and `cms` (Drupal).
-Both are on by default. Set `COMPOSE_PROFILES=` to run only the catalogue.
+Open http://healthdata-local.com/. The central dispatcher may restart once or twice at startup, until the reverse
+proxy serves the Domibus WSDL it reads; that's expected.
 
 ## Where to find things
 
@@ -60,15 +51,10 @@ Both are on by default. Set `COMPOSE_PROFILES=` to run only the catalogue.
 | Catalogue management | http://healthdata-local.com/healthdata-central-platform/administration/catalogues | user with `data-admin` |
 | hub-repo API (write) | http://localhost:9080 | header `x-api-key: 7c6a7c98-20e1-4915-ba0c-985b6724560b` |
 | hub-search API | http://healthdata-local.com/hub/api/search/search | none |
-| SPARQL | http://localhost:8890/sparql | `dba` / `dba` |
+| SPARQL | http://healthdata-local.com/api/virtuoso/sparql, http://localhost:8890/sparql | `dba` / `dba` (Conductor: http://localhost:8890/conductor) |
 | Central dispatcher API | http://localhost:5102 | header `X-API-KEY: 47173bdf-bba8-436c-912c-ad12be97ba34` |
-| National dispatcher API | http://localhost:6100/national-dispatcher | header `X-API-Key: c0107b96-78a1-408e-b05f-a65eb3a3d0a8` |
-| Domibus Europe / national | http://localhost:18080/domibus, http://localhost:28080/domibus | `admin` / `123456` |
-| Drupal | http://localhost:8088/user | `admin` / `admin` |
-| pgAdmin | http://localhost:7080 | `pgadmin@eurodyn.com` / `1qaz#WSX` |
+| PostgreSQL | `localhost:5442`, databases `statistics_db`, `translations_db` | `db_user` / `wqwdqwefsdaw34%` |
 | MongoDB | `mongodb://mongoAdmin:mongoSecret123!@localhost:27017/?authSource=admin&directConnection=true` | |
-| OpenSearch Dashboards | http://localhost:5601 | none |
-| MailHog | http://localhost:8025 | none |
 
 These are the starter kit's local defaults. Don't reuse them outside a laptop.
 
@@ -76,8 +62,8 @@ These are the starter kit's local defaults. Don't reuse them outside a laptop.
 
 The portal logs in through `hdeu-auth` against the Keycloak configured in `.env` (`KEYCLOAK_URL`, `KEYCLOAK_REALM`,
 `KEYCLOAK_CLIENT_SECRET`). Until a realm with the `eu-login-client` client and the `data-user`/`data-admin`/`hdab-user`
-roles exists, **login fails**, but everything that doesn't need a login works: browsing, search, the APIs and the
-EU exchange. Setup: [keycloak/README.md](keycloak/README.md).
+roles exists, **login fails**, but everything that doesn't need a login works: browsing, search and the APIs.
+Setup: [keycloak/README.md](keycloak/README.md).
 
 ## Loading datasets into the catalogue
 
@@ -87,47 +73,17 @@ Directly into hub-repo, with the `postman/HealthData Hdeu-Hub-Repo Starter Kit` 
 
 See [HOW_TO_handle_catalogues_and_datasets.md](HOW_TO_handle_catalogues_and_datasets.md) for update and delete.
 
-## Sending a dataset to the EU (local simulation)
-
-```
-national-dispatcher-1 → domibus-national ══AS4══► domibus-europe → health-data-dispatcher → hdeu-hub-repo
-      (national side)      (greece_ap)               (europe_ap)          (EU side)            (EU catalogue)
-```
-
-1. Run `scripts/domibus-setup.sh` once, if you haven't yet. Optionally check the link in either Domibus UI:
-   **Connection Monitoring → Send**.
-2. On the EU side, the catalogue must exist and be mapped to the sending party:
-   - hub-repo collection: **Create/Update Catalogue**;
-   - `postman/HealthData Central-Dispatcher Starter Kit` collection: **Create Catalog Mapping (GR)**, which maps
-     the catalogue to `greece_ap`. Creating the catalogue in the portal's catalogue management does both at once.
-3. Send the dataset with `postman/HealthData National-Dispatcher Starter Kit`, **Dataset → Create Dataset**
-   (`POST /national-dispatcher/datasets`). The answer has `validationStatus: PENDING`.
-4. Follow it with **Track Outgoing Message → Track Outgoing Messages**. It goes from `validationStatus: SUCCESS`
-   (checked against the EU validator) to `domibusStatus: ACKNOWLEDGED`. After 1 to 2 minutes the dataset is in the
-   catalogue and in search; a verification report is sent back to the national dispatcher.
-
-`europe_ap`, `greece_ap` and their certificates are the starter kit's **test** parties. Sending to the real EU needs
-onboarding with the European Commission (Health-RI's own party ID, certificates and the EC's PMode), and then only
-the national side (`domibus-national`, `national-dispatcher-1`) runs here.
-
-## Drupal
-
-Drupal serves the portal's home, documentation, glossary and newsletter pages. By default the portal loads them from
-the EU acceptance Drupal, which has the premade content. To use the local Drupal, set `DRUPAL_URL=http://localhost:8088/`
-in `.env` and run `docker compose up -d hdeu-hub-ui`. After changing Drupal code: `docker compose exec drupal drush cr`.
-
 ## Updating to a new release
 
 1. Check out the new release in each submodule (`git -C services/<repo> checkout <tag-or-commit>`) and compare
-   the starter kit's configuration of that release with `docker-compose.yml` and `config/`.
-2. Remove the catalogue's data so it is recreated from the new configuration. Keep the Domibus volumes, or run
-   `scripts/domibus-setup.sh` again afterwards:
+   the starter kit's configuration of that release with `compose.yaml` and `config/`.
+2. Remove the catalogue's data so it is recreated from the new configuration:
    ```shell
-   docker compose down
-   docker volume ls -q --filter name=healthdata-eu-catalogue-poc | grep -v domibus | xargs docker volume rm
+   docker compose down -v
    docker compose up --build -d
    ```
-3. Commit the new submodule pointers.
+3. Commit the new submodule pointers, and update `source_commits` (and the module's `config/`) in the Azure
+   deployment so the two stay the same.
 
 ## Notes
 

@@ -28,9 +28,3 @@
 [submodule "services/hdeu-dispatcher"]
 	path = services/hdeu-dispatcher
 	url = https://code.europa.eu/healthdataeu/healthdataeu-eu-dataset-catalogue/hdeu-dispatcher.git
-[submodule "services/healthdataeu-national-infrastructure"]
-	path = services/healthdataeu-national-infrastructure
-	url = https://code.europa.eu/healthdataeu/healthdataeu-national-infrastructure.git
-[submodule "services/hdeu-cms"]
-	path = services/hdeu-cms
-	url = https://code.europa.eu/healthdataeu/healthdataeu-eu-dataset-catalogue/hdeu-cms.git
