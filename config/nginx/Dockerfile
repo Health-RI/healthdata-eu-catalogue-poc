@@ -1,4 +1,4 @@
-FROM nginx:latest
+FROM nginx:1.29.1-alpine
 
 # Copy the Nginx configuration file to the container as a template
 COPY nginx.conf /etc/nginx/nginx.conf.template
