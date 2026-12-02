@@ -1,0 +1,24 @@
+# Oneshot that initiates the replica set (1 primary + 1 secondary); script in config/mongo/.
+# Idempotent: safe to re-run, exits once the set is configured.
+[Unit]
+Description=MongoDB replica set rs0, initiation
+PartOf=healthdata-eu-catalogue.target
+Requires=mongodb.service mongodb-secondary.service
+After=mongodb.service mongodb-secondary.service
+
+[Container]
+Image=docker.io/library/mongo:8.0
+ContainerName=mongo-init
+Volume=@REPO_DIR@/config/mongo:/scripts:ro,z
+Entrypoint=bash
+Exec=/scripts/rs-init.sh
+Network=mongo-nw.network
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Image pull plus waiting for the primary to accept connections.
+TimeoutStartSec=900
+
+[Install]
+WantedBy=healthdata-eu-catalogue.target

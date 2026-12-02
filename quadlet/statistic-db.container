@@ -1,0 +1,23 @@
+[Unit]
+Description=PostgreSQL for hub-statistics and hub-translation
+PartOf=healthdata-eu-catalogue.target
+
+[Container]
+Image=docker.io/library/postgres:17.5
+ContainerName=statistic-db
+Exec=postgres -c max_connections=250 -c shared_buffers=2GB
+Volume=pg_data.volume:/var/lib/postgresql/data
+Environment=POSTGRES_USER=db_user
+# The password is wqwdqwefsdaw34% ("%%" is a literal "%" in a systemd unit).
+Environment=POSTGRES_PASSWORD=wqwdqwefsdaw34%%
+Environment=POSTGRES_DB=statistics_db
+Network=statistic-db-nw.network
+PublishPort=5442:5432
+
+[Service]
+Restart=always
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=healthdata-eu-catalogue.target

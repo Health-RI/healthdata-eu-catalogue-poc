@@ -1,0 +1,28 @@
+[Unit]
+Description=hub-store: file store
+PartOf=healthdata-eu-catalogue.target
+Requires=mongodb.service
+After=mongodb.service
+
+[Container]
+Image=hdeu-hub-store.build
+ContainerName=hdeu-hub-store
+Volume=hub_data_upload.volume:/usr/verticles/simplestore
+Environment="JAVA_OPTS=-Xms300m -Xmx1g"
+Environment=MONGO_DB_URI=mongodb://mongoAdmin:mongoSecret123!@mongodb:27017,mongodb-secondary:27018/?replicaSet=rs0&authSource=admin&readPreference=secondaryPreferred
+# MONGO_DB_NAME, not MONGO_DB: hub-store ignores the latter and falls back to "piveau".
+Environment=MONGO_DB_NAME=fileuploaderdb
+Environment=HTTP_PORT=8080
+Environment=PIVEAU_STORE_API_KEY=0e3296cb-5106-4d77-9e9d-25ef9b6eac71
+Environment=STORAGE_BACKEND=FS
+Network=mongo-nw.network
+Network=data-upload-repo-nw.network
+Network=ui-data-upload-nw.network
+Network=proxy-ui-nw.network
+PublishPort=8081:8080
+
+[Service]
+TimeoutStartSec=900
+
+[Install]
+WantedBy=healthdata-eu-catalogue.target

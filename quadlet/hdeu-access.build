@@ -1,0 +1,10 @@
+[Unit]
+Description=Build image hdeu-access
+
+[Build]
+ImageTag=localhost/hdeu-access:latest
+SetWorkingDirectory=@REPO_DIR@/services/hdeu-access
+
+[Service]
+# The first build compiles the service with Maven or npm: well over systemd's 90 s default.
+TimeoutStartSec=3600

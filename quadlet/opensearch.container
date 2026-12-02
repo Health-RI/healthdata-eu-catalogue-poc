@@ -1,0 +1,34 @@
+[Unit]
+Description=OpenSearch for hub-search
+PartOf=healthdata-eu-catalogue.target
+
+[Container]
+Image=docker.io/opensearchproject/opensearch:1.3.20
+ContainerName=opensearch
+Volume=opensearch_data.volume:/usr/share/opensearch/data
+Environment=cluster.name=opensearch-cluster
+# false, where compose had true with an unlimited memlock ulimit: rootless Podman can't raise memlock
+# above the user's hard limit, and the container would not start. In single-node mode OpenSearch
+# skips its bootstrap checks, so a failed lock was only ever a warning.
+Environment=bootstrap.memory_lock=false
+Environment=discovery.type=single-node
+Environment=plugins.security.disabled=true
+Environment="OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m"
+Environment=indices.query.bool.max_clause_count=8192
+Network=elastic-nw.network
+PublishPort=9200:9200
+PublishPort=9600:9600
+HealthCmd=curl -s http://localhost:9200/_cluster/health
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+# The unit becomes active only once the health check passes, so hdeu-hub-search (After=) waits for it,
+# like compose's condition: service_healthy.
+Notify=healthy
+
+[Service]
+TimeoutStartSec=900
+
+[Install]
+WantedBy=healthdata-eu-catalogue.target

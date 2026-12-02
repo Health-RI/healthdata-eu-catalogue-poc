@@ -1,0 +1,10 @@
+[Unit]
+Description=Build image hdeu-dispatcher
+
+[Build]
+ImageTag=localhost/hdeu-dispatcher:latest
+SetWorkingDirectory=@REPO_DIR@/services/hdeu-dispatcher
+
+[Service]
+# The first build compiles the service with Maven or npm: well over systemd's 90 s default.
+TimeoutStartSec=3600

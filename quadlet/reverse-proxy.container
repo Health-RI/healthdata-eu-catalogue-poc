@@ -1,0 +1,31 @@
+# Reverse proxy: maps healthdata-local.com paths to the services (see config/nginx/nginx.conf).
+[Unit]
+Description=Reverse proxy for healthdata-local.com
+PartOf=healthdata-eu-catalogue.target
+Requires=hdeu-hub-ui.service hdeu-hub-repo.service hdeu-access.service
+After=hdeu-hub-ui.service hdeu-hub-repo.service hdeu-access.service
+# nginx resolves every upstream when it starts and exits on an unknown host, so it also waits for the
+# upstreams compose did not list (compose got away with it by timing).
+Wants=hdeu-hub-statistics.service hdeu-hub-store.service hdeu-hub-search.service hdeu-auth.service virtuoso.service
+After=hdeu-hub-statistics.service hdeu-hub-store.service hdeu-hub-search.service hdeu-auth.service virtuoso.service
+
+[Container]
+Image=reverse-proxy.build
+ContainerName=httpd-proxy
+Environment=SERVER_NAME=healthdata-local.com
+# Domibus' web-service plugin WSDL, which hdeu-dispatcher reads at startup in place of a Domibus access
+# point (see hdeu-dispatcher.container). From the dispatcher's own repository.
+Volume=@REPO_DIR@/services/hdeu-dispatcher/hdeu-domibus-client/src/main/resources/wsplugin.wsdl:/etc/nginx/domibus/wsplugin.wsdl:ro,z
+Network=proxy-ui-nw.network
+# The portal's server name: hdeu-dispatcher fetches the WSDL through it.
+NetworkAlias=healthdata-local.com
+PublishPort=80:80
+
+[Service]
+# An upstream that is (re)starting at that moment makes nginx exit: try again.
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=healthdata-eu-catalogue.target

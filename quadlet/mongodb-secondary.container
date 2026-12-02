@@ -1,0 +1,23 @@
+# Secondary replica. Starts with an empty data dir and syncs from the primary, so it must NOT define
+# MONGO_INITDB_ROOT_* (the root user is replicated). Runs on port 27018 (listening + published) so the
+# advertised host:port is the same from inside the containers and from the host.
+[Unit]
+Description=MongoDB replica set rs0, secondary
+PartOf=healthdata-eu-catalogue.target
+Requires=mongo-keyfile.service
+After=mongo-keyfile.service
+
+[Container]
+Image=docker.io/library/mongo:8.0
+ContainerName=mongodb-secondary
+Exec=mongod --replSet rs0 --keyFile /pki/keyfile --bind_ip_all --port 27018
+Volume=mongo_data_secondary.volume:/data/db
+Volume=mongo_keyfile.volume:/pki
+Network=mongo-nw.network
+PublishPort=27018:27018
+
+[Service]
+TimeoutStartSec=900
+
+[Install]
+WantedBy=healthdata-eu-catalogue.target

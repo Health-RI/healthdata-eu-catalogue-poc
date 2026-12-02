@@ -1,0 +1,23 @@
+[Unit]
+Description=hub-translation: translation service (eTranslation mock)
+PartOf=healthdata-eu-catalogue.target
+Requires=hdeu-hub-repo.service statistic-db.service
+After=hdeu-hub-repo.service statistic-db.service
+
+[Container]
+Image=hdeu-hub-translation.build
+ContainerName=hdeu-hub-translation
+# Database, eTranslation (mock) and API key settings: the service reads only this file and the
+# DATABASE / E_TRANSLATION / TRANSLATION_SERVICE variables.
+Volume=@REPO_DIR@/config/hub-translation/conf/translation-config.json:/usr/verticles/conf/translation-config.json:z
+Environment="JAVA_OPTS=-Xms300m -Xmx1g"
+Network=ui-repo-nw.network
+Network=proxy-ui-nw.network
+Network=statistic-db-nw.network
+PublishPort=8084:8080
+
+[Service]
+TimeoutStartSec=900
+
+[Install]
+WantedBy=healthdata-eu-catalogue.target

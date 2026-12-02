@@ -1,0 +1,10 @@
+[Unit]
+Description=Build image hdeu-hub-statistics
+
+[Build]
+ImageTag=localhost/hdeu-hub-statistics:latest
+SetWorkingDirectory=@REPO_DIR@/services/hdeu-hub-statistics
+
+[Service]
+# The first build compiles the service with Maven or npm: well over systemd's 90 s default.
+TimeoutStartSec=3600

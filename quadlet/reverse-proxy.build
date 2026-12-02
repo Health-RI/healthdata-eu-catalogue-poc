@@ -1,0 +1,10 @@
+[Unit]
+Description=Build image reverse-proxy
+
+[Build]
+ImageTag=localhost/reverse-proxy:latest
+SetWorkingDirectory=@REPO_DIR@/config/nginx
+
+[Service]
+# The first build compiles the service with Maven or npm: well over systemd's 90 s default.
+TimeoutStartSec=3600
