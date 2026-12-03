@@ -23,8 +23,9 @@ units, managed by systemd: one file per container, network, volume and image bui
 
 ## Requirements
 
-- Linux with systemd and **Podman 5.2 or later** (for example Fedora, RHEL/AlmaLinux 9.5+ or Debian 13). On
-  Windows or macOS, run it inside a Linux VM; this setup hasn't been tested in a Podman machine.
+- Linux with systemd and **Podman 5.2 or later** (for example Fedora, RHEL/AlmaLinux 9.5+, Debian 13 or Ubuntu
+  25.04+; Ubuntu 24.04 has Podman 4.9, which is too old). `install.sh` checks the version. On Windows or macOS, run
+  it inside a Linux VM; this setup hasn't been tested in a Podman machine.
 - **At least 12 GB** of memory for the containers.
 - Around 50 GB of disk space. The first start compiles all Java services with Maven and takes 15 to 30 minutes.
 - Internet access: Maven/npm downloads, container images, the EU acceptance validator and Drupal content, and Keycloak.
@@ -49,7 +50,7 @@ systemctl --user start healthdata-eu-catalogue.target
 `install.sh` copies the units to `~/.config/containers/systemd/healthdata-eu-catalogue/`, filling in this
 repository's path, and reloads systemd, which turns each unit into a service. Run as root, it installs them
 system-wide instead (then leave out `--user` below). The first start builds the images; follow it with
-`journalctl --user -f`. When it's done, open http://healthdata-local.com/. The central dispatcher may restart once
+`journalctl --user -f` (`systemctl --user list-jobs` shows what is still starting). When it's done, open http://healthdata-local.com/. The central dispatcher may restart once
 or twice at startup, until the reverse proxy serves the Domibus WSDL it reads; that's expected.
 
 To start the stack at boot, without logging in: `systemctl --user enable healthdata-eu-catalogue.target` and
@@ -63,13 +64,21 @@ To start the stack at boot, without logging in: `systemctl --user enable healthd
 | Status | `systemctl --user list-dependencies healthdata-eu-catalogue.target` |
 | Logs of a service | `journalctl --user -u hdeu-access -f` |
 | Restart a service (after changing `.env` or its `config/`) | `systemctl --user restart hdeu-access` |
-| Rebuild a service's image (after a submodule update) | `systemctl --user restart hdeu-access` (starting a service runs its image build first; unchanged layers come from the cache) |
-| After changing a file in `quadlet/` | `quadlet/install.sh`, then restart the service |
+| Rebuild a service's image (after a submodule update) | `systemctl --user restart hdeu-access-build` (restarts the service with the new image too) |
+| Rebuild all images | `systemctl --user restart '*-build.service'` |
+| After changing a file in `quadlet/` | `quadlet/install.sh`, then restart the service (or its `-build` unit for a `.build` file) |
 | Check the units | `quadlet/check.sh` (runs Podman's Quadlet generator, needs Podman or Docker) |
-| Remove all data | stop everything, then `podman volume rm $(podman volume ls -q --filter name=healthdata-eu-catalogue-poc_)` |
+| Remove all data | stop everything, then `podman volume ls -q --filter name=healthdata-eu-catalogue-poc_ \| xargs -r podman volume rm` |
+| Uninstall | stop everything, then `quadlet/install.sh --uninstall` (keeps images and volumes) |
 
 Service names are the file names in `quadlet/` without the extension, for example `hdeu-hub-repo`, `mongodb` or
-`reverse-proxy`. A container's name is its `ContainerName=`, for `podman logs`/`podman exec`.
+`reverse-proxy`. A container's name is its `ContainerName=`, for `podman logs`/`podman exec`. Installed as root,
+leave out `--user` everywhere and use `sudo`.
+
+An image is built once; restarting a service doesn't rebuild it, its `-build` unit does. Services only depend on
+each other for start order (`Wants=`/`After=`, like compose's `depends_on`), so restarting one doesn't restart
+others. The exceptions are the conditions compose had: hub-search needs a healthy OpenSearch, and the MongoDB nodes
+need their keyfile.
 
 ## Where to find things
 
@@ -107,16 +116,18 @@ See [HOW_TO_handle_catalogues_and_datasets.md](HOW_TO_handle_catalogues_and_data
 1. Check out the new release in each submodule (`git -C services/<repo> checkout <tag-or-commit>`) and compare
    the starter kit's configuration of that release with `quadlet/` and `config/`. Run `quadlet/check.sh`: it also
    fails when a Dockerfile uses a new short base-image name, which then needs an alias in `quadlet/registries.conf`.
-2. Remove the catalogue's data so it is recreated from the new configuration, then start again (this rebuilds the
-   images): see *Remove all data* above.
+2. Rebuild all images, and remove the catalogue's data so it is recreated from the new configuration: see *Rebuild
+   all images* and *Remove all data* above, then start everything again.
 3. Commit the new submodule pointers, and update `source_commits` (and the module's `config/`) in the Azure
    deployment so the two stay the same.
 
 ## Notes
 
-- `.env` is read by systemd (`EnvironmentFile=`): plain `KEY=value` lines. A `.env` made from an older
-  `.env.example` needs `DRUPAL_URL`, `MAIL_SMTP_HOST` and `MAIL_SMTP_PORT` filled in: there are no defaults for
-  empty values any more.
+- `.env` is read by systemd (`EnvironmentFile=`): plain `KEY=value` lines. There are no defaults for empty values
+  any more, so a `.env` made from an older `.env.example` needs `DRUPAL_URL`, `MAIL_SMTP_HOST` and `MAIL_SMTP_PORT`
+  filled in (`install.sh` warns), and with `EMAIL_MODE=smtp` also `MAIL_SMTP_FROM`, which used to default to
+  `MAIL_SMTP_USERNAME`. The portal's `VITE_*` URLs are set in `quadlet/hdeu-hub-ui.container`, no longer in `.env`.
+- Moving from the earlier Docker Compose setup: Podman doesn't see Docker's volumes, so the catalogue starts empty.
 - The bind-mounted configuration must be readable by the container users. Files checked out world-readable are; if
   yours aren't, `podman unshare chown -R 1001:1001 config/hub-repo` and
   `podman unshare chown -R 999:999 config/hub-search/conf`. Bind mounts are relabelled for SELinux (`:z`).

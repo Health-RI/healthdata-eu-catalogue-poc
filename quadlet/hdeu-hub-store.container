@@ -1,7 +1,7 @@
 [Unit]
 Description=hub-store: file store
 PartOf=healthdata-eu-catalogue.target
-Requires=mongodb.service
+Wants=mongodb.service
 After=mongodb.service
 
 [Container]

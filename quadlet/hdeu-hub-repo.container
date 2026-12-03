@@ -1,7 +1,7 @@
 [Unit]
 Description=hub-repo: DCAT/HealthDCAT-AP repository
 PartOf=healthdata-eu-catalogue.target
-Requires=hdeu-hub-search.service hdeu-hub-store.service virtuoso.service shadow-virtuoso.service
+Wants=hdeu-hub-search.service hdeu-hub-store.service virtuoso.service shadow-virtuoso.service
 After=hdeu-hub-search.service hdeu-hub-store.service virtuoso.service shadow-virtuoso.service
 
 [Container]

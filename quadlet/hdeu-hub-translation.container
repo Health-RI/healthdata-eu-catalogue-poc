@@ -1,7 +1,7 @@
 [Unit]
 Description=hub-translation: translation service (eTranslation mock)
 PartOf=healthdata-eu-catalogue.target
-Requires=hdeu-hub-repo.service statistic-db.service
+Wants=hdeu-hub-repo.service statistic-db.service
 After=hdeu-hub-repo.service statistic-db.service
 
 [Container]

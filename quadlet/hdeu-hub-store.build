@@ -8,3 +8,6 @@ SetWorkingDirectory=@REPO_DIR@/services/hdeu-hub-store
 [Service]
 # The first build compiles the service with Maven or npm: well over systemd's 90 s default.
 TimeoutStartSec=3600
+# Explicit, because the default differs (Podman 5.x: yes, 6.x: no). With it, an image is built once
+# and starting or restarting the container doesn't rebuild it; rebuild with: systemctl --user restart <name>-build
+RemainAfterExit=yes

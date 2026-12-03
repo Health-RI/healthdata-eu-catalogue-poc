@@ -2,7 +2,7 @@
 [Unit]
 Description=Reverse proxy for healthdata-local.com
 PartOf=healthdata-eu-catalogue.target
-Requires=hdeu-hub-ui.service hdeu-hub-repo.service hdeu-access.service
+Wants=hdeu-hub-ui.service hdeu-hub-repo.service hdeu-access.service
 After=hdeu-hub-ui.service hdeu-hub-repo.service hdeu-access.service
 # nginx resolves every upstream when it starts and exits on an unknown host, so it also waits for the
 # upstreams compose did not list (compose got away with it by timing).

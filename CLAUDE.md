@@ -19,9 +19,10 @@ Keycloak via `.env`). Keep the two in step: a change to a service's configuratio
 - The stack runs as Podman Quadlet units (`quadlet/`: one `.container`/`.network`/`.volume`/`.build` per object).
   `quadlet/install.sh` renders them (`@REPO_DIR@` -> absolute repo path) into `~/.config/containers/systemd/` and
   reloads systemd; rerun it after editing a unit.
-- `systemctl --user start|stop healthdata-eu-catalogue.target`; one service: `systemctl --user restart <unit name>`
-  (also rebuilds its image: the `.build` unit runs on every start). Logs: `journalctl --user -u <unit name>`.
-- Updating a service: `git -C services/<repo> checkout <commit>`, restart it, and commit the new submodule pointer.
+- `systemctl --user start|stop healthdata-eu-catalogue.target`; one service: `systemctl --user restart <unit name>`.
+  Images are built once (`.build` units have `RemainAfterExit=yes`); rebuild with `systemctl --user restart <unit name>-build`.
+  Logs: `journalctl --user -u <unit name>`.
+- Updating a service: `git -C services/<repo> checkout <commit>`, restart its `-build` unit, and commit the new submodule pointer.
 - `quadlet/check.sh` validates the units with Podman's Quadlet generator (needs Podman or Docker), and that every
   base image in the Dockerfiles has a short-name alias in `quadlet/registries.conf`. Otherwise there is no test
   runner: test through the Postman collections in `postman/` and the README's walkthroughs.
@@ -35,7 +36,9 @@ Keycloak via `.env`). Keep the two in step: a change to a service's configuratio
   `/domibus/services/wsplugin`, which serves the WSDL from the dispatcher's own submodule. All its schedulers are off.
 - **Unit syntax**: `${VAR}` in `Environment=` is filled in by systemd from `.env` (`[Service] EnvironmentFile=`), with
   no `${VAR:-default}`; a literal `%` must be written `%%` (the postgres password). Images are fully qualified
-  (`docker.io/...`); the Dockerfiles' short names resolve through `quadlet/registries.conf`.
+  (`docker.io/...`); the Dockerfiles' short names resolve through `quadlet/registries.conf`. compose's plain
+  `depends_on` is `Wants=`+`After=`; `Requires=` only where compose had a condition (healthy OpenSearch, Mongo keyfile).
+  `check.sh` allow-lists the `[Unit]`/`[Service]`/`[Install]` keys, which systemd would otherwise not check.
 - **Config files vs env vars**: hub-repo and hub-translation read their settings (keys, triplestore, database) from the mounted
   `config/hub-*/conf/*.json`; hub-repo's file outranks environment variables. hub-store reads `MONGO_DB_NAME`, not `MONGO_DB`.
 - **Shared API keys** are hard-coded per service and must match pairwise (e.g. `HUB_REPO_API_KEY` = `HUB_REPO_X_API_KEY`,

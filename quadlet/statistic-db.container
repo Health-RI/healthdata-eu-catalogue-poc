@@ -14,6 +14,9 @@ Environment=POSTGRES_DB=statistics_db
 Network=statistic-db-nw.network
 PublishPort=5442:5432
 
+# Databases get time to shut down cleanly (Podman's default is 10 s before SIGKILL).
+StopTimeout=60
+
 [Service]
 Restart=always
 RestartSec=10

@@ -3,7 +3,7 @@
 [Unit]
 Description=MongoDB replica set rs0, initiation
 PartOf=healthdata-eu-catalogue.target
-Requires=mongodb.service mongodb-secondary.service
+Wants=mongodb.service mongodb-secondary.service
 After=mongodb.service mongodb-secondary.service
 
 [Container]

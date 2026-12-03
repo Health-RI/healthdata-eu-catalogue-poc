@@ -11,6 +11,9 @@ Network=virtuoso-repo-nw.network
 PublishPort=9890:8890
 PublishPort=9111:1111
 
+# Databases get time to shut down cleanly (Podman's default is 10 s before SIGKILL).
+StopTimeout=60
+
 [Service]
 TimeoutStartSec=900
 

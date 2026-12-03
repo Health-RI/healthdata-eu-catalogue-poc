@@ -27,7 +27,7 @@ else
   units=$tmp/units
   # Git Bash on Windows: give docker a Windows path and keep MSYS from rewriting the container path.
   command -v cygpath > /dev/null && units=$(cygpath -m "$units")
-  MSYS_NO_PATHCONV=1 "$engine" run --rm -v "$units:/units:ro" -e QUADLET_UNIT_DIRS=/units "$image" \
+  MSYS_NO_PATHCONV=1 "$engine" run --rm -v "$units:/units:ro,z" -e QUADLET_UNIT_DIRS=/units "$image" \
     "$generator" -dryrun -user > "$tmp/out" 2> "$tmp/err" || status=$?
 fi
 
@@ -42,26 +42,46 @@ for build in "$repo"/quadlet/*.build; do
     continue
   fi
   tr -d '\r' < "$dockerfile" | awk '
+    # ARG defaults, so that FROM ${BASE} can be checked too.
+    toupper($1) == "ARG" && split($2, kv, "=") == 2 { args[kv[1]] = kv[2] }
     toupper($1) == "FROM" {
       image = ""
       for (i = 2; i <= NF; i++) {
         if (image == "" && $i !~ /^--/) image = $i
-        if (toupper($i) == "AS" && i < NF) stages[$(i + 1)] = 1
+        if (toupper($i) == "AS" && i < NF) stages[tolower($(i + 1))] = 1
       }
-      images[++n] = image
+      for (a in args) {
+        while ((p = index(image, "${" a "}")) > 0) image = substr(image, 1, p - 1) args[a] substr(image, p + length(a) + 3)
+      }
+      images[++n] = tolower(image)
     }
-    END { for (i = 1; i <= n; i++) if (!(images[i] in stages)) print images[i] }' > "$tmp/images"
+    END { for (i = 1; i <= n; i++) if (!(images[i] in stages) && images[i] != "scratch") print images[i] }' > "$tmp/images"
   while read -r image; do
-    name=${image%%[:@]*}
-    case "$name" in
-      '$'*) continue ;;                          # FROM ${ARG}: can't tell
-      */*) case "${name%%/*}" in *.*|*:*|localhost) continue ;; esac ;;  # has a registry
+    case "$image" in
+      *'$'*) unaliased="$unaliased $context:$image(unresolved-ARG)"; continue ;;
+      */*) case "${image%%/*}" in *.*|*:*|localhost) continue ;; esac ;;  # has a registry
     esac
+    name=${image%%[:@]*}
     grep -q "^\"$name\" = " "$repo/quadlet/registries.conf" || unaliased="$unaliased $context:$name"
   done < "$tmp/images"
 done
 if [ -n "$unaliased" ]; then
   echo "FAILED: short image names without an alias in quadlet/registries.conf:$unaliased" >&2
+  exit 1
+fi
+
+# Quadlet passes [Unit], [Service] and [Install] through to systemd unchecked, and systemd only logs a
+# warning for an unknown key: a typo in TimeoutStartSec= silently means a 90 s build timeout. So those
+# sections may only use the keys below; add one here when a unit needs it.
+systemd_keys='Description|PartOf|Requires|Wants|After|Type|RemainAfterExit|Restart|RestartSec|TimeoutStartSec|EnvironmentFile|WantedBy'
+unknown=$(for f in "$repo"/quadlet/*.network "$repo"/quadlet/*.volume "$repo"/quadlet/*.build "$repo"/quadlet/*.container; do
+  tr -d '\r' < "$f" | awk -v file="${f##*/}" -v keys="^($systemd_keys)=" '
+    /^\[/ { passthrough = ($0 == "[Unit]" || $0 == "[Service]" || $0 == "[Install]"); next }
+    passthrough && /^[A-Za-z]/ && $0 !~ keys { print file ": " $0 }'
+done)
+if [ -n "$unknown" ]; then
+  echo "$unknown" >&2
+  echo "FAILED: systemd keys missing from check.sh's list (a typo? otherwise add them to systemd_keys)" >&2
   exit 1
 fi
 

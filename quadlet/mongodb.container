@@ -15,6 +15,9 @@ Environment=MONGO_INITDB_ROOT_PASSWORD=mongoSecret123!
 Network=mongo-nw.network
 PublishPort=27017:27017
 
+# Databases get time to shut down cleanly (Podman's default is 10 s before SIGKILL).
+StopTimeout=60
+
 [Service]
 TimeoutStartSec=900
 

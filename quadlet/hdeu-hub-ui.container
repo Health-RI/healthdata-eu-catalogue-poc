@@ -1,7 +1,7 @@
 [Unit]
 Description=hub-ui: the portal
 PartOf=healthdata-eu-catalogue.target
-Requires=hdeu-hub-repo.service
+Wants=hdeu-hub-repo.service
 After=hdeu-hub-repo.service
 
 [Container]

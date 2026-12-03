@@ -1,7 +1,7 @@
 [Unit]
 Description=hdeu-mail: mail service
 PartOf=healthdata-eu-catalogue.target
-Requires=mongodb.service
+Wants=mongodb.service
 After=mongodb.service
 
 [Container]

@@ -1,7 +1,7 @@
 [Unit]
 Description=hub-statistics: catalogue statistics
 PartOf=healthdata-eu-catalogue.target
-Requires=statistic-db.service hdeu-hub-search.service
+Wants=statistic-db.service hdeu-hub-search.service
 After=statistic-db.service hdeu-hub-search.service
 
 [Container]

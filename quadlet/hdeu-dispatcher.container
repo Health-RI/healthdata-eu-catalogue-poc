@@ -7,7 +7,7 @@
 [Unit]
 Description=hdeu-dispatcher: central dispatcher (catalogue mappings, no Domibus)
 PartOf=healthdata-eu-catalogue.target
-Requires=mongodb.service reverse-proxy.service
+Wants=mongodb.service reverse-proxy.service
 After=mongodb.service reverse-proxy.service
 
 [Container]
