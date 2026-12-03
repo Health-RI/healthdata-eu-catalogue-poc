@@ -1,0 +1,50 @@
+[Unit]
+Description=hdeu-mail: mail service
+PartOf=healthdata-eu-catalogue.target
+Wants=mongodb.service
+After=mongodb.service
+
+[Container]
+Image=hdeu-mail.build
+ContainerName=hdeu-mail
+Environment="JAVA_OPTS=-Xms300m -Xmx1g"
+Environment=MONGO_DB_URI=mongodb://mongoAdmin:mongoSecret123!@mongodb:27017,mongodb-secondary:27018/?replicaSet=rs0&authSource=admin&readPreference=secondaryPreferred
+Environment=MONGO_DB=healthData-mailServerDB
+Environment=HTTP_PORT=1025
+Environment=EMAIL_SERVER_API_KEY=c3b8b49e-9f4b-4c44-8c3b-6b7e56e0c5e3
+# Email mode (EMAIL_MODE in .env):
+# - none: disable sending
+# - smtp: use the SMTP server below
+# - rest: CNS REST API
+Environment=EMAIL_MODE=${EMAIL_MODE}
+Environment=EMAIL_BASE_URL=https://webgate.acceptance.ec.europa.eu/cns/services/rest/v1
+Environment=EMAIL_API_KEY=${MAIL_API_KEY}
+Environment=EMAIL_API_KEY_VALUE=${MAIL_API_KEY_VALUE}
+Environment=EMAIL_NOTIFICATION_GROUP=${EMAIL_NOTIFICATION_GROUP}
+Environment=CREATE_MESSAGE_SCHEDULER_ENABLE=1
+Environment=CREATE_MESSAGE_SCHEDULER_INTERVAL=6000
+Environment=MAIL_MAX_RETRIES=10
+# SMTP configuration (used only when EMAIL_MODE=smtp)
+Environment=MAIL_ASSETS_BASE_URL=http://healthdata-local.com/mail-assets
+Environment=MAIL_DEFAULT_PREFERENCES_LINK=http://healthdata-local.com/healthdata-central-platform/userProfilePanel?tab=audit
+Environment=MAIL_DEFAULT_SUPPORT_EMAIL=${MAIL_DEFAULT_SUPPORT_EMAIL}
+Environment=MAIL_SMTP_HOST=${MAIL_SMTP_HOST}
+Environment=MAIL_SMTP_PORT=${MAIL_SMTP_PORT}
+Environment=MAIL_SMTP_USERNAME=${MAIL_SMTP_USERNAME}
+Environment=MAIL_SMTP_PASSWORD=${MAIL_SMTP_PASSWORD}
+Environment=MAIL_SMTP_STARTTLS=true
+Environment=MAIL_SMTP_SSL=false
+Environment=MAIL_SMTP_FROM=${MAIL_SMTP_FROM}
+Network=mongo-nw.network
+Network=proxy-ui-nw.network
+PublishPort=1025:1025
+# HTTP for serving assets
+PublishPort=8087:8087
+
+[Service]
+# Fills in the ${...} values above.
+EnvironmentFile=@REPO_DIR@/.env
+TimeoutStartSec=900
+
+[Install]
+WantedBy=healthdata-eu-catalogue.target

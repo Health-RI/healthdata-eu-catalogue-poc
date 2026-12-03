@@ -1,0 +1,79 @@
+[Unit]
+Description=hdeu-access: data access applications and catalogue management
+PartOf=healthdata-eu-catalogue.target
+Wants=mongodb.service
+After=mongodb.service
+
+[Container]
+Image=hdeu-access.build
+ContainerName=hdeu-access
+Environment="JAVA_OPTS=-Xms300m -Xmx1g"
+Environment=MONGO_DB_URI=mongodb://mongoAdmin:mongoSecret123!@mongodb:27017,mongodb-secondary:27018/?replicaSet=rs0&authSource=admin&readPreference=secondaryPreferred
+Environment=MONGO_DB=healthData-DataAccessDB
+Environment=HTTP_PORT=8080
+# HTTP body limit (32 MB) is deliberately looser than the storage limit below, so an oversized
+# application is refused by the guard that can explain why rather than by the body handler.
+Environment=HEALTH_DATA_BODY_LIMIT=33554432
+# Largest application accepted for storage. MongoDB's 16 MB BSON limit is hard and applies again at
+# the central dispatcher; 15 MB leaves room for BSON framing.
+Environment=HEALTH_DATA_APPLICATION_STORAGE_LIMIT=15728640
+Environment=HUB_STORE_UPLOAD_DATA_URL=http://hdeu-hub-store:8080
+Environment=DATA_ACCESS_DISPATCHER_INTERVAL=60000
+Environment=DATA_REQUEST_DISPATCHER_INTERVAL=60000
+Environment=DATA_ACCESS_DISPATCHER_MAX_RETRIES=10
+Environment=DATA_REQUEST_DISPATCHER_MAX_RETRIES=10
+# Catalogue mappings work; sending applications to the EU fails (no Domibus) and is retried.
+Environment=DISPATCHER_URL=http://health-data-dispatcher:5100
+Environment=AUTH_URL=http://hdeu-auth:8080
+Environment=PIVEAU_STORE_API_KEY=0e3296cb-5106-4d77-9e9d-25ef9b6eac71
+Environment=HEALTH_DATA_ACCESS_API_KEY=c0107b96-78a1-408e-b05f-a65eb3a3d0a8
+Environment=DISPATCHER_X_API_KEY=47173bdf-bba8-436c-912c-ad12be97ba34
+Environment=HUB_REPO_URL=http://hdeu-hub-repo:8080
+Environment=HUB_REPO_X_API_KEY=7c6a7c98-20e1-4915-ba0c-985b6724560b
+Environment=TRANSLATION_SERVICE_URL=http://hdeu-hub-translation:8080/translation-service
+Environment=TRANSLATION_SERVICE_FILE_URL=http://hdeu-hub-translation:8080/file-translation-service
+Environment=TRANSLATION_SERVICE_CALLBACK_URL=http://hdeu-access:8080/translation
+Environment=TRANSLATION_SERVICE_X_API_KEY=bc6dba36-e87e-4c27-95ba-ff3777acc703
+Environment=TRANSLATION_RETRY_INTERVAL=18000000
+Environment=TRANSLATION_RETRY_MAX_ATTEMPTS=3
+Environment=CONTROLLED_VOCABULARY_REFRESH_INTERVAL=60000
+Environment=KEYCLOAK_INTROSPECT_PATH=/realms/${KEYCLOAK_REALM}/protocol/openid-connect/token/introspect
+# JWKS endpoint for local token validation (fetched once at startup, keys cached afterwards).
+# Required: the service does not start, and keeps restarting, while this URL is unreachable.
+Environment=KEYCLOAK_JWKS_URL=${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM}/protocol/openid-connect/certs
+# Issuer matching the 'iss' claim in browser-issued tokens. Required.
+Environment=KEYCLOAK_ISSUER=${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM}
+# off = JWKS-only (no per-request Keycloak calls); cached = introspect with TTL cache;
+# always = introspect every request.
+Environment=AUTH_INTROSPECTION_MODE=off
+Environment=HUB_SEARCH_DATA_URL=http://hdeu-hub-search:8080
+Environment=EXPORT_DATA_ACCESS_API_KEY=0e3296cb-5106-4d77-9e9d-25ef9b6eac71gv
+Environment=ITB_VALIDATOR_ENDPOINT=https://health-data-itb-rdf-validator.acceptance.data.health.europa.eu/shacl/ehds/api/validate
+Environment=OUTGOING_APPLICATION_ACTIVITIES_INTERVAL=60000
+Environment=OUTGOING_APPLICATION_ACTIVITIES_ENABLE=1
+Environment=WITHDRAW_RUN_TIME=06:00
+Environment=WITHDRAW_THRESHOLD_DAYS=28
+Environment=ADDITIONAL_INFO_WITHDRAW_THRESHOLD_DAYS=28
+Environment=MAIL_SERVICE_BASE_URL=http://hdeu-mail:1025
+Environment=MAIL_SERVICE_X_API_KEY=c3b8b49e-9f4b-4c44-8c3b-6b7e56e0c5e3
+Environment=MAIL_APPLICATIONS_BASE_URL=http://healthdata-local.com/healthdata-central-platform/
+Environment=EXPIRATION_DAYS=90
+Environment=DECISION_TRANSLATION_INTERVAL=30000
+Environment=DECISION_SYNC_INTERVAL=30000
+Environment=ENABLE_TRANSLATION=true
+Network=mongo-nw.network
+Network=ui-repo-nw.network
+Network=proxy-ui-nw.network
+PublishPort=8085:8080
+
+[Service]
+# Fills in the ${...} values above.
+EnvironmentFile=@REPO_DIR@/.env
+# Exits while the Keycloak JWKS endpoint is unreachable; retry every 10 s rather than hitting
+# systemd's start-rate limit (5 starts in 10 s with the default 100 ms delay).
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=healthdata-eu-catalogue.target

@@ -1,6 +1,6 @@
 # Notice
 
-The configuration in this repository (`docker-compose.yml`, `config/`, `keycloak/realm-healthdata.json`, `postman/`
+The configuration in this repository (`quadlet/`, converted from the starter kit's Compose files, `config/`, `keycloak/realm-healthdata.json`, `postman/`
 and `HOW_TO_handle_catalogues_and_datasets.md`) is adapted from the HealthData@EU starter kit, Release 8:
 https://code.europa.eu/healthdataeu/healthdataeu-eu-dataset-catalogue/hdeu-starter-kit
 

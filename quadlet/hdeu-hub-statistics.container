@@ -1,0 +1,41 @@
+[Unit]
+Description=hub-statistics: catalogue statistics
+PartOf=healthdata-eu-catalogue.target
+Wants=statistic-db.service hdeu-hub-search.service
+After=statistic-db.service hdeu-hub-search.service
+
+[Container]
+Image=hdeu-hub-statistics.build
+ContainerName=hdeu-hub-statistics
+Environment=HUB_MAIN_URL=http://hdeu-hub-search:8080/search
+Environment=HUB_CATALOG_URI=filter=catalogue&limit=1000
+Environment=HUB_STATISTICS_API_KEY=8df0af7c-bbb0-4f9d-8532-341483ca2006
+Environment=FILE_UPLOAD_API=
+Environment=FILE_UPLOAD_AUTH=
+Environment=DIST_API=
+Environment=DIST_API_AUTH=
+Environment=HUB_AUTH_REQUIRED=false
+Environment=HUB_USER=
+Environment=HUB_PASSWORD=
+Environment=DB_USER=db_user
+# The password is wqwdqwefsdaw34% ("%%" is a literal "%" in a systemd unit).
+Environment=DB_PASSWORD=wqwdqwefsdaw34%%
+Environment=DB=statistics_db
+Environment=DB_HOST=statistic-db
+Environment=DB_PORT=5432
+Environment=DB_IN_DOCKER=true
+Environment=SCHEDULER_INTERVAL=10
+Environment=HEALTH_CATEGORIES_CONTROLLED_VOCABULARY_BASE_URL=https://hdeu-dcat.acceptance.data.health.europa.eu/resource/authority/healthcategories/
+Network=statistic-db-nw.network
+Network=search-statistic-nw.network
+Network=statistics-ui-nw.network
+Network=proxy-ui-nw.network
+PublishPort=9090:9090
+
+[Service]
+Restart=always
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=healthdata-eu-catalogue.target

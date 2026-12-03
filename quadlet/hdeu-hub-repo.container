@@ -1,0 +1,36 @@
+[Unit]
+Description=hub-repo: DCAT/HealthDCAT-AP repository
+PartOf=healthdata-eu-catalogue.target
+Wants=hdeu-hub-search.service hdeu-hub-store.service virtuoso.service shadow-virtuoso.service
+After=hdeu-hub-search.service hdeu-hub-store.service virtuoso.service shadow-virtuoso.service
+
+[Container]
+Image=hdeu-hub-repo.build
+ContainerName=hdeu-hub-repo
+# Holds the API keys, the triplestore and search settings: hub-repo reads its configuration from this
+# file (which outranks environment variables), not from separate variables.
+Volume=@REPO_DIR@/config/hub-repo/conf/config.json:/usr/verticles/conf/config.json:z
+Volume=@REPO_DIR@/config/hub-repo/profiles/healthdcatap:/usr/verticles/profiles/healthdcatap:z
+# Heap raised from 1g together with PIVEAU_HTTP_BODY_LIMIT below: a body of that size is buffered
+# whole, parsed into a JsonObject tree (3-6x the raw bytes) and, for a dataset with thousands of CSVW
+# variables, sits on top of a Jena model of several hundred thousand triples. Raising the body limit
+# without the heap turns a clean HTTP 413 into an OOM.
+Environment="JAVA_OPTS=-Xms300m -Xmx3g"
+# 64 MB (default 20 MB). Sized from the translation callback, which is the largest inbound body:
+# ~4.5 KB per CSVW variable (~3.3 KB of translated text plus JSON keys, language tags and skolem IRIs)
+# = ~45 MB for 10,000 variables, plus ~50% headroom. Below 20 MB the callback of a large dataset is
+# rejected with 413 and every translation is silently lost.
+Environment=PIVEAU_HTTP_BODY_LIMIT=67108864
+Environment=ITB_VALIDATOR_ENDPOINT=https://health-data-itb-rdf-validator.acceptance.data.health.europa.eu/shacl/ehds/api/validate
+Network=virtuoso-repo-nw.network
+Network=search-repo-nw.network
+Network=data-upload-repo-nw.network
+Network=ui-repo-nw.network
+Network=proxy-ui-nw.network
+PublishPort=9080:8080
+
+[Service]
+TimeoutStartSec=900
+
+[Install]
+WantedBy=healthdata-eu-catalogue.target

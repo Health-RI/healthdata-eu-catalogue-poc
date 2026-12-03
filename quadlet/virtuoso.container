@@ -1,0 +1,24 @@
+[Unit]
+Description=Virtuoso triplestore for hub-repo
+PartOf=healthdata-eu-catalogue.target
+
+[Container]
+Image=docker.io/openlink/virtuoso-opensource-7:7.2.16
+ContainerName=virtuoso
+# The image keeps its database in /database (its VOLUME and working directory).
+Volume=virtuoso.volume:/database
+Environment=DBA_PASSWORD=dba
+Network=virtuoso-repo-nw.network
+Network=ui-virtuoso-nw.network
+Network=proxy-ui-nw.network
+PublishPort=8890:8890
+PublishPort=1111:1111
+
+# Databases get time to shut down cleanly (Podman's default is 10 s before SIGKILL).
+StopTimeout=60
+
+[Service]
+TimeoutStartSec=900
+
+[Install]
+WantedBy=healthdata-eu-catalogue.target

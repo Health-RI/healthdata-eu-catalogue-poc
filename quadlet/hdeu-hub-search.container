@@ -1,0 +1,34 @@
+[Unit]
+Description=hub-search: search API over OpenSearch
+PartOf=healthdata-eu-catalogue.target
+# opensearch.service has Notify=healthy: it only becomes active once its health check passes.
+Requires=opensearch.service
+After=opensearch.service
+
+[Container]
+Image=hdeu-hub-search.build
+ContainerName=hdeu-hub-search
+Volume=@REPO_DIR@/config/hub-search/conf:/usr/verticles/conf:z
+# Heap raised from 1g together with PIVEAU_HUB_SEARCH_HTTP_BODY_LIMIT below - see the same note in
+# hdeu-hub-repo.container.
+Environment="JAVA_OPTS=-Xms300m -Xmx3g"
+# 64 MB (default 20 MB). Sized from the dataset index payload: a variable document carries all 28
+# languages and measures ~3.5 KB, so 10,000 variables is ~36 MB, plus ~50% headroom. The same limit
+# also has to cover the multi-dataset bulk endpoint. Below that the PUT is rejected and the WHOLE
+# dataset document fails to index, not just its variables.
+# Keep at or below ~64-80 MB: OpenSearch's own http.max_content_length defaults to 100 MB and
+# hub-search must not accept a body it cannot forward.
+Environment=PIVEAU_HUB_SEARCH_HTTP_BODY_LIMIT=67108864
+Network=elastic-nw.network
+Network=search-repo-nw.network
+Network=ui-search-nw.network
+Network=search-statistic-nw.network
+Network=proxy-ui-nw.network
+PublishPort=8082:8080
+PublishPort=8083:8081
+
+[Service]
+TimeoutStartSec=900
+
+[Install]
+WantedBy=healthdata-eu-catalogue.target

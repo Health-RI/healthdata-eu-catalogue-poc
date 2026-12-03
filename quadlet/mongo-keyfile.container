@@ -1,0 +1,20 @@
+# Generates a shared keyfile (used for internal replica-set member authentication) into a named volume
+# with the correct owner/permissions before the nodes start. Oneshot: the MongoDB units start after it
+# has exited successfully, like compose's condition: service_completed_successfully.
+[Unit]
+Description=MongoDB replica-set keyfile
+PartOf=healthdata-eu-catalogue.target
+
+[Container]
+Image=docker.io/library/mongo:8.0
+ContainerName=mongo-keyfile
+Volume=mongo_keyfile.volume:/pki
+Exec=bash -c 'if [ ! -f /pki/keyfile ]; then openssl rand -base64 756 > /pki/keyfile; chmod 400 /pki/keyfile; chown 999:999 /pki/keyfile; fi'
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=900
+
+[Install]
+WantedBy=healthdata-eu-catalogue.target

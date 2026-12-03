@@ -1,0 +1,7 @@
+[Unit]
+Description=HealthData@EU catalogue proof of concept
+# Every container unit has PartOf= and WantedBy= this target: starting it starts the stack, stopping it
+# stops the containers. Networks, volumes and image builds stay (they are oneshot units).
+
+[Install]
+WantedBy=default.target

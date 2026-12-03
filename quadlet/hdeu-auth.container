@@ -1,0 +1,47 @@
+[Unit]
+Description=hdeu-auth: login through Keycloak
+PartOf=healthdata-eu-catalogue.target
+
+[Container]
+Image=hdeu-auth.build
+ContainerName=hdeu-auth
+Environment="JAVA_OPTS=-Xms300m -Xmx1g"
+# External Keycloak. KEYCLOAK_URL is used both by the browser (login redirect) and by this service
+# (token endpoint), so it must be reachable from both.
+Environment=KEYCLOAK_REALM_ENDPOINT=${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM}
+Environment=KEYCLOAK_ADDRESS=${KEYCLOAK_URL}
+Environment=KEYCLOAK_REALM_NAME=${KEYCLOAK_REALM}
+Environment=KEYCLOAK_MASTER_REALM_ENDPOINT=${KEYCLOAK_URL}/realms/master
+Environment=KEYCLOAK_TOKEN_PATH=/protocol/openid-connect/token
+Environment=KEYCLOAK_INTROSPECT_PATH=/protocol/openid-connect/token/introspect
+# Must stay eu-login-client: hdeu-auth hard-codes this client ID in its Keycloak callback.
+Environment=KEYCLOAK_CLIENT_ID=eu-login-client
+Environment=KEYCLOAK_CLIENT_SECRET=${KEYCLOAK_CLIENT_SECRET}
+Environment=KEYCLOAK_SUBJECT_ISSUER=eulogin-aws
+Environment=KEYCLOAK_REDIRECT_URI=${HEALTHDATA_SERVER_NAME}
+Environment=KEYCLOAK_USER_DELETE_PATH=${KEYCLOAK_URL}/admin/realms/${KEYCLOAK_REALM}/users/
+# Optional master-realm admin account, only needed by the /users, /groups and role endpoints.
+Environment=KEYCLOAK_ADMIN_USERNAME=${KEYCLOAK_ADMIN_USERNAME}
+Environment=KEYCLOAK_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD}
+Environment=EULOGIN_CLIENT_ID=
+Environment=EULOGIN_CLIENT_SECRET=
+Environment=EULOGIN_AUTHORIZE_ENDPOINT=${EU_LOGIN_SERVER_ADDRESS}/cas/oauth2/authorize
+Environment=EULOGIN_LOGOUT_ENDPOINT=${EU_LOGIN_SERVER_ADDRESS}/cas/logout
+Environment=EULOGIN_LOGOUT_REDIRECT_URI=${HEALTHDATA_SERVER_NAME}/auth/api/logout
+Environment=EULOGIN_TOKEN_ENDPOINT=${EU_LOGIN_SERVER_ADDRESS}/cas/oauth2/token
+Environment=EULOGIN_REDIRECT_URI=${HEALTHDATA_SERVER_NAME}/auth/api/callback
+Environment=ACCESS_COOKIE_SECURE=${HEALTHDATA_ACCESS_COOKIE_SECURE}
+Environment=COOKIES_DOMAIN=${HEALTHDATA_COOKIES_DOMAIN}
+# Keycloak-only login (no EU Login)
+Environment=IS_DEV_MODE=true
+Network=ui-repo-nw.network
+Network=proxy-ui-nw.network
+PublishPort=8086:8080
+
+[Service]
+# Fills in the ${...} values above.
+EnvironmentFile=@REPO_DIR@/.env
+TimeoutStartSec=900
+
+[Install]
+WantedBy=healthdata-eu-catalogue.target

@@ -1,0 +1,56 @@
+# Central dispatcher, for its catalogue-mapping API only: hdeu-access can't create, update, list or
+# delete a catalogue without it (each catalogue needs a mapping record: Domibus ID, test/live).
+# There is no Domibus. The dispatcher doesn't start until it has read Domibus' WSDL, so WSDL_LOCATION
+# points at the WSDL from its own repository, served by the reverse proxy. Every scheduler sends to or
+# reads from Domibus, so all are off; sending applications to the EU fails and is retried. With a real
+# access point: point WSDL_LOCATION at it and switch the schedulers on.
+[Unit]
+Description=hdeu-dispatcher: central dispatcher (catalogue mappings, no Domibus)
+PartOf=healthdata-eu-catalogue.target
+Wants=mongodb.service reverse-proxy.service
+After=mongodb.service reverse-proxy.service
+
+[Container]
+Image=hdeu-dispatcher.build
+ContainerName=health-data-dispatcher
+Environment="JAVA_OPTS=-Xms300m -Xmx1g"
+Environment=MONGO_DB_URI=mongodb://mongoAdmin:mongoSecret123!@mongodb:27017,mongodb-secondary:27018/?replicaSet=rs0&authSource=admin&readPreference=secondaryPreferred
+Environment=MONGO_DB=healthData-DispatcherDB
+Environment=HTTP_PORT=5100
+# The SOAP endpoint Domibus would deliver incoming messages to.
+Environment=HEALTH_DATA_DISPATCHER_BACKEND=http://0.0.0.0:5104/backend
+Environment=WSDL_LOCATION=http://healthdata-local.com/domibus/services/wsplugin?wsdl
+Environment=PIVEAU_STORE_API_KEY=0e3296cb-5106-4d77-9e9d-25ef9b6eac71
+Environment=HUB_STORE_UPLOAD_DATA_URL=http://hdeu-hub-store:8080
+Environment=HEALTH_DATA_ACCESS_URL=http://hdeu-access:8080
+Environment=HEALTH_DATA_ACCESS_API_KEY=c0107b96-78a1-408e-b05f-a65eb3a3d0a8
+Environment=HEALTH_DATA_DISPATCHER_API_KEY=47173bdf-bba8-436c-912c-ad12be97ba34
+Environment=HUB_REPO_API_KEY=7c6a7c98-20e1-4915-ba0c-985b6724560b
+Environment=HUB_REPO_URL=http://hdeu-hub-repo:8080
+# Per-attempt timeout for Hub Repo calls. A measured create of a 6,154-variable dataset takes ~85 s,
+# so the previous hardcoded 10 s turned every large-but-successful upload into retry churn. 180 s sits
+# above the measured p99; the client is async, so the cost is an idle connection, not a thread.
+Environment=HUB_REPO_REQUEST_TIMEOUT_MS=180000
+Environment=ITB_VALIDATOR_ENDPOINT=https://health-data-itb-rdf-validator.acceptance.data.health.europa.eu/shacl/ehds/api/validate
+Environment=DISPATCHER_MAX_RETRIES=10
+Environment=CREATE_MESSAGE_SCHEDULER_ENABLE=0
+Environment=STATUS_SYNC_SCHEDULER_ENABLE=0
+Environment=HUB_REPO_SCHEDULER_ENABLE=0
+Environment=INCOMING_APPLICATION_ACTIVITIES_ENABLE=0
+Environment=OUTGOING_APPLICATION_ACTIVITIES_ENABLE=0
+Environment=REPORT_DISPATCHER_SCHEDULER_ENABLE=0
+Environment=BIENNIAL_REPORT_ENABLE=0
+Environment=ENFORCEMENT_MEASURES_REPORT_ENABLE=0
+Network=mongo-nw.network
+Network=ui-repo-nw.network
+Network=proxy-ui-nw.network
+PublishPort=5102:5100
+
+[Service]
+# Exits if it can't read the WSDL at startup (e.g. the proxy isn't serving yet); restart until it can.
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=healthdata-eu-catalogue.target
