@@ -33,6 +33,7 @@ jobs:
           - image: hdeu-hub-repo
             context: services/hdeu-hub-repo
             dockerfile: Dockerfile
+            maven_heap: 4g
           - image: hdeu-hub-translation
             context: services/hdeu-hub-translation
             dockerfile: Dockerfile
@@ -42,6 +43,7 @@ jobs:
           - image: hdeu-hub-search
             context: services/hdeu-hub-search
             dockerfile: Dockerfile
+            maven_heap: 4g
           - image: hdeu-hub-store
             context: services/hdeu-hub-store
             dockerfile: Dockerfile
@@ -74,6 +76,16 @@ jobs:
       - name: Check out submodule
         if: startsWith(matrix.context, 'services/')
         run: git submodule update --init "${{ matrix.context }}"
+
+      # The Dockerfiles run `mvn package` without -Xmx, so Maven gets the JVM default of 1/4 of RAM
+      # (~1.9 GB on a 7.7 GB runner). That's too little for the vertx:package fat-jar step of
+      # hub-repo and hub-search ("Java heap space"). Maven reads .mvn/jvm.config from the project
+      # directory, so write one into the build context here instead of changing the submodule.
+      - name: Raise Maven heap
+        if: matrix.maven_heap
+        run: |
+          mkdir -p "${{ matrix.context }}/.mvn"
+          echo "-Xmx${{ matrix.maven_heap }}" > "${{ matrix.context }}/.mvn/jvm.config"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
