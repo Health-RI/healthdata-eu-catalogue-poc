@@ -1,0 +1,108 @@
+# Builds every image that compose.yaml builds locally and publishes it to GHCR as
+# ghcr.io/<owner>/<repo>/<image>, tagged `latest` and `sha-<short commit of this repo>`.
+#
+# The matrix mirrors the `build:` sections of compose.yaml. When a service is added, renamed or gets a
+# different Dockerfile there, update the matrix too. Submodules are public (code.europa.eu), so they
+# are cloned anonymously; each job only initialises the one submodule it builds.
+name: Publish Docker images
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-images-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: reverse-proxy
+            context: config/nginx
+            dockerfile: Dockerfile
+          - image: hdeu-hub-repo
+            context: services/hdeu-hub-repo
+            dockerfile: Dockerfile
+          - image: hdeu-hub-translation
+            context: services/hdeu-hub-translation
+            dockerfile: Dockerfile
+          - image: hdeu-hub-ui
+            context: services/hdeu-hub-ui
+            dockerfile: Dockerfile
+          - image: hdeu-hub-search
+            context: services/hdeu-hub-search
+            dockerfile: Dockerfile
+          - image: hdeu-hub-store
+            context: services/hdeu-hub-store
+            dockerfile: Dockerfile
+          - image: hdeu-access
+            context: services/hdeu-access
+            dockerfile: Dockerfile
+          - image: hdeu-mail
+            context: services/hdeu-email
+            dockerfile: Dockerfile
+          - image: hdeu-auth
+            context: services/hdeu-auth
+            dockerfile: Dockerfile
+          - image: hdeu-hub-statistics
+            context: services/hdeu-hub-statistics
+            dockerfile: Dockerfile
+          - image: hdeu-dispatcher
+            context: services/hdeu-dispatcher
+            dockerfile: Dockerfile
+          - image: hdeu-national-dispatcher
+            context: services/healthdataeu-national-infrastructure
+            dockerfile: DockerfileNational
+          - image: hdeu-cms
+            context: services/hdeu-cms
+            dockerfile: Dockerfilelocal
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Check out submodule
+        if: startsWith(matrix.context, 'services/')
+        run: git submodule update --init "${{ matrix.context }}"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          # metadata-action lowercases the name (GHCR rejects upper case, e.g. "Health-RI").
+          images: ghcr.io/${{ github.repository }}/${{ matrix.image }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.context }}/${{ matrix.dockerfile }}
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
