@@ -4,13 +4,13 @@ A local setup of the [HealthData@EU](https://code.europa.eu/healthdataeu) Centra
 evaluating as the replacement for its CKAN + Discovery Service dataset catalogue. It contains:
 
 - **the catalogue**: hub-repo (DCAT/HealthDCAT-AP store, Virtuoso), hub-search (OpenSearch), the portal UI, file
-  store, translation, statistics, data access applications and mail;
+  store, translation, statistics, metadata quality assessment (MQA), data access applications and mail;
 - **the EU exchange** (profile `exchange`): a local simulation of sending datasets to the EU through eDelivery,
   with a national and a Europe Domibus access point and the national and central dispatchers;
 - **Drupal** (profile `cms`) for the portal's editorial pages.
 
 This repository holds configuration only. Each service is built from a git submodule under `services/`, pinned to
-HealthData@EU **Release 8**. The setup is adapted from the HealthData@EU starter kit (see [NOTICE.md](NOTICE.md)).
+HealthData@EU **Release 9**. The setup is adapted from the HealthData@EU starter kit (see [NOTICE.md](NOTICE.md)).
 Keycloak is not included: login uses an external Keycloak, see [keycloak/README.md](keycloak/README.md).
 
 ## Requirements
@@ -60,6 +60,8 @@ Both are on by default. Set `COMPOSE_PROFILES=` to run only the catalogue.
 | Catalogue management | http://healthdata-local.com/healthdata-central-platform/administration/catalogues | user with `data-admin` |
 | hub-repo API (write) | http://localhost:9080 | header `x-api-key: 7c6a7c98-20e1-4915-ba0c-985b6724560b` |
 | hub-search API | http://healthdata-local.com/hub/api/search/search | none |
+| MQA read API | http://healthdata-local.com/mqa/api/ (e.g. `datasets/{id}`, `catalogues`, `global`, `methodology`) | none |
+| MQA evaluator | http://localhost:8096 (`POST /evaluations?testUrls=true` with one dataset as RDF) | none |
 | SPARQL | http://localhost:8890/sparql | `dba` / `dba` |
 | Central dispatcher API | http://localhost:5102 | header `X-API-KEY: 47173bdf-bba8-436c-912c-ad12be97ba34` |
 | National dispatcher API | http://localhost:6100/national-dispatcher | header `X-API-Key: c0107b96-78a1-408e-b05f-a65eb3a3d0a8` |
@@ -100,7 +102,7 @@ national-dispatcher-1 → domibus-national ══AS4══► domibus-europe →
    - hub-repo collection: **Create/Update Catalogue**;
    - `postman/HealthData Central-Dispatcher Starter Kit` collection: **Create Catalog Mapping (GR)**, which maps
      the catalogue to `greece_ap`. Creating the catalogue in the portal's catalogue management does both at once.
-3. Send the dataset with `postman/HealthData National-Dispatcher Starter Kit`, **Dataset → Create Dataset**
+3. Send the dataset with `postman/HealthData Connected Entity Dispatcher Starter Kit`, **Dataset → Create Dataset**
    (`POST /national-dispatcher/datasets`). The answer has `validationStatus: PENDING`.
 4. Follow it with **Track Outgoing Message → Track Outgoing Messages**. It goes from `validationStatus: SUCCESS`
    (checked against the EU validator) to `domibusStatus: ACKNOWLEDGED`. After 1 to 2 minutes the dataset is in the
@@ -109,6 +111,17 @@ national-dispatcher-1 → domibus-national ══AS4══► domibus-europe →
 `europe_ap`, `greece_ap` and their certificates are the starter kit's **test** parties. Sending to the real EU needs
 onboarding with the European Commission (Health-RI's own party ID, certificates and the EC's PMode), and then only
 the national side (`domibus-national`, `national-dispatcher-1`) runs here.
+
+## Metadata quality (MQA)
+
+Since Release 9 the Central Platform scores the metadata quality of every dataset against the HealthDCAT-AP
+Metadata Quality Assessment methodology ([config/hdeu-mqa/methodology-1.0.yaml](config/hdeu-mqa/methodology-1.0.yaml)).
+hdeu-hub-repo notifies `hdeu-mqa-core` of every dataset change (`HDEU_MQA_CONFIG` in
+[config/hub-repo/conf/config.json](config/hub-repo/conf/config.json)); core has the dataset scored by
+`hdeu-mqa-evaluator`, keeps the results in MongoDB (database `mqa`), writes the score back so hub-search can filter
+on it, and sends a quality report to the national dispatcher through the central dispatcher. A nightly run assesses
+any dataset it missed. Without the `exchange` profile, set `HDEU_MQA_REPORTS_ENABLED=false` in `.env`.
+The evaluator tests the URLs in each dataset, so it needs outbound internet access.
 
 ## Drupal
 
@@ -119,7 +132,7 @@ in `.env` and run `docker compose up -d hdeu-hub-ui`. After changing Drupal code
 ## Updating to a new release
 
 1. Check out the new release in each submodule (`git -C services/<repo> checkout <tag-or-commit>`) and compare
-   the starter kit's configuration of that release with `docker-compose.yml` and `config/`.
+   the starter kit's configuration of that release with `compose.yaml` and `config/`.
 2. Remove the catalogue's data so it is recreated from the new configuration. Keep the Domibus volumes, or run
    `scripts/domibus-setup.sh` again afterwards:
    ```shell
@@ -132,7 +145,8 @@ in `.env` and run `docker compose up -d hdeu-hub-ui`. After changing Drupal code
 ## Notes
 
 - On Linux, the bind-mounted configuration must be readable by the container users:
-  `sudo chown -R 1001:1001 config/hub-repo` and `sudo chown -R 999:999 config/hub-search/conf`.
+  `sudo chown -R 1001:1001 config/hub-repo`, `sudo chown -R 999:999 config/hub-search/conf` and
+  `sudo chown -R 1000:1000 config/hdeu-mqa`.
 - hub-search logs `no such index [vocabulary_*]` once at startup. That's normal: vocabularies are only indexed in
   search when they are uploaded through hub-repo's API, and the portal doesn't use that index.
 - The services' source is in the submodules. Report bugs upstream rather than changing it here.

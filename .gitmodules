@@ -34,3 +34,6 @@
 [submodule "services/hdeu-cms"]
 	path = services/hdeu-cms
 	url = https://code.europa.eu/healthdataeu/healthdataeu-eu-dataset-catalogue/hdeu-cms.git
+[submodule "services/hdeu-mqa"]
+	path = services/hdeu-mqa
+	url = https://code.europa.eu/healthdataeu/healthdataeu-eu-dataset-catalogue/hdeu-mqa.git

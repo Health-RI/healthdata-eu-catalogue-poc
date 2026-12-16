@@ -64,7 +64,13 @@ jobs:
             dockerfile: Dockerfile
           - image: hdeu-national-dispatcher
             context: services/healthdataeu-national-infrastructure
-            dockerfile: DockerfileNational
+            dockerfile: DockerfileConnectedEntity
+          - image: hdeu-mqa-core
+            context: services/hdeu-mqa
+            dockerfile: hdeu-mqa-core/Dockerfile
+          - image: hdeu-mqa-evaluator
+            context: services/hdeu-mqa
+            dockerfile: hdeu-mqa-evaluator/Dockerfile
           - image: hdeu-cms
             context: services/hdeu-cms
             dockerfile: Dockerfilelocal
