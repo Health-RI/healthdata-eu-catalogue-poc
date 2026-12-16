@@ -6,10 +6,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Health-RI's local proof of concept of the HealthData@EU Central Platform, as a candidate replacement for CKAN +
 Discovery Service. It holds **configuration only**. Every service is built from a git submodule under `services/`
-(HealthData@EU repos on code.europa.eu, pinned to Release 8). **Don't edit submodule code**: changes there can't be
-pushed upstream from here and are lost on the next submodule update. Fix things in `docker-compose.yml`, `config/` or `.env`.
+(HealthData@EU repos on code.europa.eu, pinned to Release 9). **Don't edit submodule code**: changes there can't be
+pushed upstream from here and are lost on the next submodule update. Fix things in `compose.yaml`, `config/` or `.env`.
 
-Adapted from `hdeu-starter-kit` Release 8 (see `NOTICE.md`). The main differences: one compose project instead of five,
+Adapted from `hdeu-starter-kit` Release 9 (see `NOTICE.md`). The main differences: one compose project instead of five,
 no Keycloak container (external Keycloak via `.env`, see `keycloak/README.md`), and compose profiles.
 
 ## Commands

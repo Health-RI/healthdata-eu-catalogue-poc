@@ -1,0 +1,983 @@
+# HealthDCAT-AP Metadata Quality Assessment (MQA), methodology version 1.0.
+#
+# Source: "HealthDCAT-AP Metadata Quality Assessment, Version 1.0" by DG SANTE (the European
+# Commission's Directorate-General for Health and Food Safety), with the DG SANTE replies of
+# 2026-10-27/28 applied (tracked changes accepted). Section numbers below ("M§n") refer to that
+# document: M§2 scope, M§3 profiles, M§5 process and URL tests, M§6 scoring principles, M§7 dimensions
+# and indicators, M§8 calculation, M§9 Article 51 extension, M§11 publishing, Annex A indicators by
+# entity, Annex B property coverage. "DG SANTE reply to question n" refers to DG SANTE's answers to
+# the implementation questions on that document.
+#
+# This file is the single source of every scoring rule: hdeu-mqa-evaluator reads it at start-up and
+# applies nothing that is not here. Changing a scoring value in this file changes the scores: it
+# requires a new `version` (and `iri`), which triggers a full re-assessment (the "Governance" point
+# of M§9). Comments and `status` are not scoring values and need no new version.
+# Validated at start-up against methodology.schema.json (same directory).
+
+# Version of the file format that methodology.schema.json describes, not of the methodology. The
+# evaluator refuses a file written for a format it does not understand. Raise it only together
+# with an evaluator release that reads the new format (new fields or new check kinds).
+schemaVersion: 1
+
+version: "1.0"
+# dct:conformsTo of every assessment (DG SANTE reply to question 10).
+iri: "https://data.health.europa.eu/healthdcat-ap/mqa/methodology/1.0"
+# Namespace (prefix hdmqa) for HealthDCAT-AP-specific metrics, scores and ratings (DG SANTE reply to
+# question 10). Indicators whose piveau v2 metric fits keep their pv: term.
+namespace: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#"
+# Approval state shown on the public methodology page: draft, approved or superseded. DG SANTE
+# approved version 1.0. Informational only: it changes no score, is left out of the scoring hash
+# that every assessment records, and so needs no new version and triggers no re-assessment.
+status: approved
+
+prefixes:
+  adms: "http://www.w3.org/ns/adms#"
+  csvw: "http://www.w3.org/ns/csvw#"
+  dcat: "http://www.w3.org/ns/dcat#"
+  dcatap: "http://data.europa.eu/r5r/"
+  dct: "http://purl.org/dc/terms/"
+  dpv: "https://w3id.org/dpv#"
+  dqv: "http://www.w3.org/ns/dqv#"
+  foaf: "http://xmlns.com/foaf/0.1/"
+  geodcatap: "http://data.europa.eu/930/"
+  hdmqa: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#"
+  # Namespace used by hub-repo (HEALTHDCATAP.NS) and by the deployed validation shapes (Shapes
+  # Constraint Language, SHACL).
+  healthdcatap: "https://data.health.europa.eu/healthdcat-ap/ns/health/"
+  prov: "http://www.w3.org/ns/prov#"
+  pv: "https://piveau.eu/ns/voc#"
+  xsd: "http://www.w3.org/2001/XMLSchema#"
+
+# M§8 step 4: the rating bands are the thirds of the scale. Read from the ROUNDED final score,
+# highest band first.
+ratings:
+  - {id: excellent, min: 66.7, iri: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#excellent"}
+  - {id: good, min: 33.4, iri: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#good"}
+  - {id: sufficient, min: 0, iri: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#sufficient"}
+
+# M§6 "Rounding": one decimal, half up, for display and the rating only. Averages use unrounded values.
+rounding: {decimals: 1, mode: HALF_UP}
+
+# Metrics of the scores in the published Data Quality Vocabulary (DQV) graph. Local names kept
+# from piveau, the data catalogue software the hub is built on: hub-repo
+# indexing matches measurements by local name (`scoring` fills quality_meas.scoring).
+scoreMetrics:
+  final: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#scoring"
+  dataset: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#datasetScoring"
+  distribution: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#distributionScoring"
+  variables: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#variablesScoring"
+
+# M§3: dct:accessRights (mandatory, single-valued, EU access-right authority list) selects the profile.
+# M§6 / M§8 step 3: the groups that make up the final score for each profile.
+profiles:
+  PUBLIC:
+    accessRight: "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+    groups: [dataset, distribution]
+  RESTRICTED:
+    accessRight: "http://publications.europa.eu/resource/authority/access-right/RESTRICTED"
+    groups: [dataset, distribution, variables]
+  NON_PUBLIC:
+    accessRight: "http://publications.europa.eu/resource/authority/access-right/NON_PUBLIC"
+    groups: [dataset, distribution, variables]
+
+# M§6 "Variables count for the profiles that need them" and M§8 step 3 N table (DG SANTE reply to
+# question 3). For RESTRICTED and NON_PUBLIC, the variables group is present when
+# healthdcatap:hasStructuredData is true OR a variable dictionary (healthdcatap:hasVariables) is
+# attached; otherwise it is not applicable (N = 2). Present but without a dictionary (flag true on an
+# unvalidated record) scores 0.
+variablesGroup:
+  profiles: [RESTRICTED, NON_PUBLIC]
+  when: structured-or-dictionary
+  structuredDataProperty: healthdcatap:hasStructuredData
+  dictionaryProperty: healthdcatap:hasVariables
+  tableProperty: csvw:table
+  columnProperty: csvw:column
+  whenNoDictionary: zero
+
+# M§2 scope table and M§6 "Every distribution counts". Order matters: a distribution reached through
+# several links takes the first role in this order.
+distributionLinks:
+  - {role: distribution, property: dcat:distribution}
+  - {role: sample, property: adms:sample}
+  - {role: analytics, property: healthdcatap:analytics}
+
+# M§5.2 "Deprecated distributions": adms:status DEPRECATED excludes the distribution entirely.
+deprecatedStatus:
+  - "http://publications.europa.eu/resource/authority/distribution-status/DEPRECATED"
+# M§5.2 and DG SANTE reply to question 9: all distributions deprecated -> the dataset is scored on
+# the remaining groups (dataset, and variables when present) and still rated.
+allDeprecated: dataset-and-variables-only
+
+# M§7: the four FAIR dimensions. The dimension IRIs reuse the piveau terms (dqv:inDimension).
+dimensions:
+  - {id: findability, label: Findability, iri: "https://piveau.eu/ns/voc#findability"}
+  - {id: accessibility, label: Accessibility, iri: "https://piveau.eu/ns/voc#accessibility"}
+  - {id: interoperability, label: Interoperability, iri: "https://piveau.eu/ns/voc#interoperability"}
+  - {id: reusability, label: Reusability, iri: "https://piveau.eu/ns/voc#reusability"}
+
+# M§7 tables and Annex A. Weights per profile: a number, "verified" (mandatory in the profile,
+# guaranteed by the Validator: excluded) or "n/a" (not applicable to the profile: excluded).
+# `valueCheckOf`: the indicator is excluded when that property has no value (M§6 "a value check whose
+# property has no value to check"). On table and column indicators it narrows the items counted to
+# those that have the property ("proportion of tables that have a URL"); with no such item the
+# indicator is excluded.
+# Metric IRIs: pv: where piveau-utils 12.0.17 piveau-metrics-definitions.ttl defines the same local
+# name for the same property and check; hdmqa: otherwise (DG SANTE reply to question 10).
+indicators:
+
+  # ---------------------------------------------------------------------------------------------
+  # Dataset: 36 indicators. Points available 25.75 / 25.75 / 28.75 (M§8 step 2, Annex A "Dataset").
+  # ---------------------------------------------------------------------------------------------
+
+  # M§7.1 Findability, dataset
+  - id: F1
+    label: Keyword usage
+    description: The dataset has at least one dcat:keyword.
+    metric: "https://piveau.eu/ns/voc#keywordAvailability"
+    dimension: findability
+    entity: dataset
+    property: dcat:keyword
+    check: {kind: set}
+    weights: {PUBLIC: 1, RESTRICTED: 1, NON_PUBLIC: verified}
+
+  - id: F2
+    label: Health theme
+    description: The dataset has at least one healthdcatap:healthTheme.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#healthThemeAvailability"
+    dimension: findability
+    entity: dataset
+    property: healthdcatap:healthTheme
+    check: {kind: set}
+    weights: {PUBLIC: 1, RESTRICTED: 1, NON_PUBLIC: 1}
+
+  - id: F3
+    label: Dataset type
+    description: The dataset has a dct:type.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#datasetTypeAvailability"
+    dimension: findability
+    entity: dataset
+    property: dct:type
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: verified}
+
+  - id: F4
+    label: Geo search
+    description: The dataset has at least one dct:spatial.
+    metric: "https://piveau.eu/ns/voc#spatialAvailability"
+    dimension: findability
+    entity: dataset
+    property: dct:spatial
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 0.5}
+
+  - id: F5
+    label: Temporal coverage
+    description: The dataset has at least one dct:temporal.
+    metric: "https://piveau.eu/ns/voc#temporalAvailability"
+    dimension: findability
+    entity: dataset
+    property: dct:temporal
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 1}
+
+  - id: F6
+    label: Temporal resolution
+    description: The dataset has a dcat:temporalResolution.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#temporalResolutionAvailability"
+    dimension: findability
+    entity: dataset
+    property: dcat:temporalResolution
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 1}
+
+  - id: F7
+    label: Date of issue
+    description: The dataset has a dct:issued date.
+    metric: "https://piveau.eu/ns/voc#dateIssuedAvailability"
+    dimension: findability
+    entity: dataset
+    property: dct:issued
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 0.5}
+
+  - id: F8
+    label: Modification date
+    description: The dataset has a dct:modified date.
+    metric: "https://piveau.eu/ns/voc#dateModifiedAvailability"
+    dimension: findability
+    entity: dataset
+    property: dct:modified
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 0.5}
+
+  - id: F9
+    label: Related resource
+    description: The dataset has at least one dct:relation.
+    metric: "https://piveau.eu/ns/voc#relationAvailability"
+    dimension: findability
+    entity: dataset
+    property: dct:relation
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 1}
+
+  - id: F10
+    label: Publisher
+    description: The dataset has a dct:publisher.
+    metric: "https://piveau.eu/ns/voc#publisherAvailability"
+    dimension: findability
+    entity: dataset
+    property: dct:publisher
+    check: {kind: set}
+    weights: {PUBLIC: 1, RESTRICTED: 1, NON_PUBLIC: 1}
+
+  - id: F11
+    label: Data holder
+    description: The dataset has a geodcatap:custodian.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#custodianAvailability"
+    dimension: findability
+    entity: dataset
+    property: geodcatap:custodian
+    check: {kind: set}
+    weights: {PUBLIC: 1, RESTRICTED: 1, NON_PUBLIC: 1}
+
+  - id: F12
+    label: Personal data
+    description: The dataset has at least one dpv:hasPersonalData.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#personalDataAvailability"
+    dimension: findability
+    entity: dataset
+    property: dpv:hasPersonalData
+    check: {kind: set}
+    weights: {PUBLIC: 1, RESTRICTED: 1, NON_PUBLIC: 1}
+
+  - id: F13
+    label: Population coverage
+    description: The dataset has a healthdcatap:populationCoverage.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#populationCoverageAvailability"
+    dimension: findability
+    entity: dataset
+    property: healthdcatap:populationCoverage
+    check: {kind: set}
+    weights: {PUBLIC: 1, RESTRICTED: 1, NON_PUBLIC: 1}
+
+  - id: F14
+    label: Minimum typical age
+    description: The dataset has a healthdcatap:minTypicalAge.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#minTypicalAgeAvailability"
+    dimension: findability
+    entity: dataset
+    property: healthdcatap:minTypicalAge
+    check: {kind: set}
+    weights: {PUBLIC: 1, RESTRICTED: 1, NON_PUBLIC: 1}
+
+  - id: F15
+    label: Maximum typical age
+    description: The dataset has a healthdcatap:maxTypicalAge.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#maxTypicalAgeAvailability"
+    dimension: findability
+    entity: dataset
+    property: healthdcatap:maxTypicalAge
+    check: {kind: set}
+    weights: {PUBLIC: 1, RESTRICTED: 1, NON_PUBLIC: 1}
+
+  - id: F16
+    label: Number of records
+    description: The dataset has a healthdcatap:numberOfRecords.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#numberOfRecordsAvailability"
+    dimension: findability
+    entity: dataset
+    property: healthdcatap:numberOfRecords
+    check: {kind: set}
+    weights: {PUBLIC: 1, RESTRICTED: 1, NON_PUBLIC: 1}
+
+  - id: F17
+    label: Number of unique individuals
+    description: The dataset has a healthdcatap:numberOfUniqueIndividuals.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#numberOfUniqueIndividualsAvailability"
+    dimension: findability
+    entity: dataset
+    property: healthdcatap:numberOfUniqueIndividuals
+    check: {kind: set}
+    weights: {PUBLIC: 1, RESTRICTED: 1, NON_PUBLIC: 1}
+
+  # M§7.2 Accessibility, dataset
+  - id: A1
+    label: Landing page
+    description: The dataset has a dcat:landingPage.
+    metric: "https://piveau.eu/ns/voc#landingPageAvailability"
+    dimension: accessibility
+    entity: dataset
+    property: dcat:landingPage
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 1}
+
+  - id: A2
+    label: Other identifier
+    description: The dataset has at least one adms:identifier.
+    metric: "https://piveau.eu/ns/voc#admsIdentifierAvailability"
+    dimension: accessibility
+    entity: dataset
+    property: adms:identifier
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 0.5}
+
+  - id: A3
+    label: Sample distribution
+    description: The dataset has at least one adms:sample distribution.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#sampleAvailability"
+    dimension: accessibility
+    entity: dataset
+    property: adms:sample
+    check: {kind: set}
+    weights: {PUBLIC: 1, RESTRICTED: 1, NON_PUBLIC: 1}
+
+  - id: A4
+    label: Analytics distribution
+    description: The dataset has at least one healthdcatap:analytics distribution.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#analyticsAvailability"
+    dimension: accessibility
+    entity: dataset
+    property: healthdcatap:analytics
+    check: {kind: set}
+    weights: {PUBLIC: 1, RESTRICTED: 1, NON_PUBLIC: 1}
+
+  # M§7.3 Interoperability, dataset
+  - id: I1
+    label: Coding systems
+    description: The dataset has at least one healthdcatap:hasCodingSystem.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#codingSystemAvailability"
+    dimension: interoperability
+    entity: dataset
+    property: healthdcatap:hasCodingSystem
+    check: {kind: set}
+    weights: {PUBLIC: 1, RESTRICTED: 1, NON_PUBLIC: 1}
+
+  - id: I2
+    label: Conforms to
+    description: The dataset has at least one dct:conformsTo.
+    metric: "https://piveau.eu/ns/voc#conformsToAvailability"
+    dimension: interoperability
+    entity: dataset
+    property: dct:conformsTo
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 1}
+
+  - id: I3
+    label: Language
+    description: The dataset has at least one dct:language.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#languageAvailability"
+    dimension: interoperability
+    entity: dataset
+    property: dct:language
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 1}
+
+  # M§7.4 Reusability, dataset
+  - id: R1
+    label: Legal basis
+    description: The dataset has at least one dpv:hasLegalBasis.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#legalBasisAvailability"
+    dimension: reusability
+    entity: dataset
+    property: dpv:hasLegalBasis
+    check: {kind: set}
+    weights: {PUBLIC: 1, RESTRICTED: 1, NON_PUBLIC: 1}
+
+  - id: R2
+    label: Purpose
+    description: The dataset has at least one dpv:hasPurpose.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#purposeAvailability"
+    dimension: reusability
+    entity: dataset
+    property: dpv:hasPurpose
+    check: {kind: set}
+    weights: {PUBLIC: 1, RESTRICTED: 1, NON_PUBLIC: 1}
+
+  - id: R3
+    label: Provenance
+    description: The dataset has at least one dct:provenance.
+    metric: "https://piveau.eu/ns/voc#provenanceAvailability"
+    dimension: reusability
+    entity: dataset
+    property: dct:provenance
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: verified}
+
+  - id: R4
+    label: Was generated by
+    description: The dataset has at least one prov:wasGeneratedBy.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#wasGeneratedByAvailability"
+    dimension: reusability
+    entity: dataset
+    property: prov:wasGeneratedBy
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 0.5}
+
+  # Note under M§7.4 (DG SANTE reply to question 1): only quality annotations provided by the data
+  # holder in the dataset description count. The MQA's own rating lives in the separate quality
+  # metadata graph and never counts, so the check reads the dataset graph only.
+  - id: R5
+    label: Quality annotation
+    description: The dataset description has at least one dqv:hasQualityAnnotation provided by the data holder.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#qualityAnnotationAvailability"
+    dimension: reusability
+    entity: dataset
+    property: dqv:hasQualityAnnotation
+    check: {kind: set}
+    weights: {PUBLIC: 1, RESTRICTED: 1, NON_PUBLIC: 1}
+
+  - id: R6
+    label: EHDS Regulation referenced
+    description: The ELI of Regulation (EU) 2025/327 is among the dcatap:applicableLegislation values.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#ehdsRegulationReferenced"
+    dimension: reusability
+    entity: dataset
+    property: dcatap:applicableLegislation
+    check: {kind: has-value, value: "http://data.europa.eu/eli/reg/2025/327/oj"}
+    weights: {PUBLIC: 0.25, RESTRICTED: 0.25, NON_PUBLIC: 0.25}
+
+  - id: R7
+    label: Documentation
+    description: The dataset has at least one foaf:page.
+    metric: "https://piveau.eu/ns/voc#documentationAvailability"
+    dimension: reusability
+    entity: dataset
+    property: foaf:page
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 1}
+
+  - id: R8
+    label: Source dataset
+    description: The dataset has at least one dct:source.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#sourceAvailability"
+    dimension: reusability
+    entity: dataset
+    property: dct:source
+    check: {kind: set}
+    weights: {PUBLIC: n/a, RESTRICTED: n/a, NON_PUBLIC: 1}
+
+  - id: R9
+    label: Is referenced by
+    description: The dataset has at least one dct:isReferencedBy.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#isReferencedByAvailability"
+    dimension: reusability
+    entity: dataset
+    property: dct:isReferencedBy
+    check: {kind: set}
+    weights: {PUBLIC: n/a, RESTRICTED: n/a, NON_PUBLIC: 1}
+
+  - id: R10
+    label: Retention period
+    description: The dataset has a healthdcatap:retentionPeriod.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#retentionPeriodAvailability"
+    dimension: reusability
+    entity: dataset
+    property: healthdcatap:retentionPeriod
+    check: {kind: set}
+    weights: {PUBLIC: 1, RESTRICTED: 1, NON_PUBLIC: 1}
+
+  - id: R11
+    label: Frequency
+    description: The dataset has a dct:accrualPeriodicity.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#accrualPeriodicityAvailability"
+    dimension: reusability
+    entity: dataset
+    property: dct:accrualPeriodicity
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 1}
+
+  - id: R16
+    label: Contact point
+    description: The dataset has at least one dcat:contactPoint.
+    metric: "https://piveau.eu/ns/voc#contactPointAvailability"
+    dimension: reusability
+    entity: dataset
+    property: dcat:contactPoint
+    check: {kind: set}
+    weights: {PUBLIC: 1, RESTRICTED: 1, NON_PUBLIC: verified}
+
+  # ---------------------------------------------------------------------------------------------
+  # Distribution: 20 indicators, 8.75 per distribution in every profile (Annex A "Distribution").
+  # Applies to every non-deprecated distribution linked through dcat:distribution, adms:sample or
+  # healthdcatap:analytics.
+  # ---------------------------------------------------------------------------------------------
+
+  # M§7.1 Findability, distribution
+  - id: F18
+    label: Title
+    description: The distribution has a dct:title.
+    metric: "https://piveau.eu/ns/voc#titleAvailability"
+    dimension: findability
+    entity: distribution
+    property: dct:title
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 0.5}
+
+  - id: F19
+    label: Description
+    description: The distribution has a dct:description.
+    metric: "https://piveau.eu/ns/voc#descriptionAvailability"
+    dimension: findability
+    entity: distribution
+    property: dct:description
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 0.5}
+
+  - id: F20
+    label: Date of issue
+    description: The distribution has a dct:issued date.
+    metric: "https://piveau.eu/ns/voc#dateIssuedAvailability"
+    dimension: findability
+    entity: distribution
+    property: dct:issued
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 0.5}
+
+  - id: F21
+    label: Modification date
+    description: The distribution has a dct:modified date.
+    metric: "https://piveau.eu/ns/voc#dateModifiedAvailability"
+    dimension: findability
+    entity: distribution
+    property: dct:modified
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 0.5}
+
+  # M§7.2 Accessibility, distribution
+  # A5: M§5.1 and DG SANTE reply to question 5: 401 or 403 on dcat:accessURL also pass for
+  # RESTRICTED and NON_PUBLIC; such passes are reported as protected. Pending = excluded.
+  - id: A5
+    label: Access URL accessibility test
+    description: The dcat:accessURL returns an HTTP 2xx response; 401 or 403 also pass for RESTRICTED and NON_PUBLIC.
+    metric: "https://piveau.eu/ns/voc#accessUrlStatusCode"
+    dimension: accessibility
+    entity: distribution
+    property: dcat:accessURL
+    check:
+      kind: url-test
+      passCodes: {PUBLIC: ["2xx"], RESTRICTED: ["2xx", 401, 403], NON_PUBLIC: ["2xx", 401, 403]}
+    valueCheckOf: dcat:accessURL
+    weights: {PUBLIC: 0.25, RESTRICTED: 0.25, NON_PUBLIC: 0.25}
+
+  # A6: DG SANTE reply to question 4: not applicable to NON_PUBLIC distributions linked through
+  # dcat:distribution; still applicable to their sample and analytics distributions.
+  - id: A6
+    label: Download URL
+    description: The dcat:downloadURL is set and has a valid URL format; not applicable to NON_PUBLIC distributions linked through dcat:distribution.
+    metric: "https://piveau.eu/ns/voc#downloadUrlAvailability"
+    dimension: accessibility
+    entity: distribution
+    property: dcat:downloadURL
+    check: {kind: valid-url, schemes: [http, https]}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 0.5}
+    notApplicable:
+      - {profile: NON_PUBLIC, role: distribution}
+
+  # A7: M§5.1 and DG SANTE reply to question 4: applies whenever a download URL is given, 401/403
+  # passing for RESTRICTED and NON_PUBLIC. Excluded when there is no download URL or the test is
+  # pending.
+  - id: A7
+    label: Download URL accessibility test
+    description: The dcat:downloadURL returns an HTTP 2xx response; 401 or 403 also pass for RESTRICTED and NON_PUBLIC.
+    metric: "https://piveau.eu/ns/voc#downloadUrlStatusCode"
+    dimension: accessibility
+    entity: distribution
+    property: dcat:downloadURL
+    check:
+      kind: url-test
+      passCodes: {PUBLIC: ["2xx"], RESTRICTED: ["2xx", 401, 403], NON_PUBLIC: ["2xx", 401, 403]}
+    valueCheckOf: dcat:downloadURL
+    weights: {PUBLIC: 0.25, RESTRICTED: 0.25, NON_PUBLIC: 0.25}
+
+  - id: A8
+    label: Format
+    description: The distribution has a dct:format.
+    metric: "https://piveau.eu/ns/voc#formatAvailability"
+    dimension: accessibility
+    entity: distribution
+    property: dct:format
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 0.5}
+
+  - id: A9
+    label: Media type
+    description: The distribution has a dcat:mediaType.
+    metric: "https://piveau.eu/ns/voc#mediaTypeAvailability"
+    dimension: accessibility
+    entity: distribution
+    property: dcat:mediaType
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 0.5}
+
+  - id: A10
+    label: File size
+    description: The distribution has a dcat:byteSize.
+    metric: "https://piveau.eu/ns/voc#byteSizeAvailability"
+    dimension: accessibility
+    entity: distribution
+    property: dcat:byteSize
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 0.5}
+
+  - id: A11
+    label: Access service
+    description: The distribution has at least one dcat:accessService.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#accessServiceAvailability"
+    dimension: accessibility
+    entity: distribution
+    property: dcat:accessService
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 0.5}
+
+  - id: A12
+    label: Planned availability
+    description: The distribution has a dcatap:availability.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#plannedAvailabilityAvailability"
+    dimension: accessibility
+    entity: distribution
+    property: dcatap:availability
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 0.5}
+
+  # M§7.3 Interoperability, distribution. The flags come from `vocabularies.fileType` below.
+  - id: I4
+    label: Non-proprietary
+    description: The dct:format is marked as non-proprietary in the EU file-type vocabulary.
+    metric: "https://piveau.eu/ns/voc#formatMediaTypeNonProprietary"
+    dimension: interoperability
+    entity: distribution
+    property: dct:format
+    check: {kind: vocabulary, vocabulary: file-type, flag: nonProprietary}
+    valueCheckOf: dct:format
+    weights: {PUBLIC: 0.25, RESTRICTED: 0.25, NON_PUBLIC: 0.25}
+
+  - id: I5
+    label: Machine readable
+    description: The dct:format is marked as machine-readable in the EU file-type vocabulary.
+    metric: "https://piveau.eu/ns/voc#formatMediaTypeMachineInterpretable"
+    dimension: interoperability
+    entity: distribution
+    property: dct:format
+    check: {kind: vocabulary, vocabulary: file-type, flag: machineReadable}
+    valueCheckOf: dct:format
+    weights: {PUBLIC: 0.25, RESTRICTED: 0.25, NON_PUBLIC: 0.25}
+
+  - id: I6
+    label: Media type from vocabulary
+    description: The dcat:mediaType is an IRI of the IANA media-type register.
+    metric: "https://piveau.eu/ns/voc#mediaTypeFromVocabulary"
+    dimension: interoperability
+    entity: distribution
+    property: dcat:mediaType
+    check: {kind: vocabulary, vocabulary: iana}
+    valueCheckOf: dcat:mediaType
+    weights: {PUBLIC: 0.25, RESTRICTED: 0.25, NON_PUBLIC: 0.25}
+
+  - id: I7
+    label: Linked schema
+    description: The distribution has at least one dct:conformsTo.
+    metric: "https://piveau.eu/ns/voc#conformsToAvailability"
+    dimension: interoperability
+    entity: distribution
+    property: dct:conformsTo
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 0.5}
+
+  # M§7.4 Reusability, distribution
+  - id: R12
+    label: Licence information
+    description: The distribution has a dct:license.
+    metric: "https://piveau.eu/ns/voc#licenceAvailability"
+    dimension: reusability
+    entity: distribution
+    property: dct:license
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 0.5}
+
+  - id: R13
+    label: Rights
+    description: The distribution has a dct:rights.
+    metric: "https://piveau.eu/ns/voc#rightsAvailability"
+    dimension: reusability
+    entity: distribution
+    property: dct:rights
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 0.5}
+
+  - id: R14
+    label: Documentation
+    description: The distribution has at least one foaf:page.
+    metric: "https://piveau.eu/ns/voc#documentationAvailability"
+    dimension: reusability
+    entity: distribution
+    property: foaf:page
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 0.5}
+
+  - id: R15
+    label: Status
+    description: The distribution has an adms:status.
+    metric: "https://piveau.eu/ns/voc#statusAvailability"
+    dimension: reusability
+    entity: distribution
+    property: adms:status
+    check: {kind: set}
+    weights: {PUBLIC: 0.5, RESTRICTED: 0.5, NON_PUBLIC: 0.5}
+
+  # ---------------------------------------------------------------------------------------------
+  # Variables: 6 indicators on the csvw:TableGroup of healthdcatap:hasVariables, points available
+  # - / 2.75 / 2.75 (Annex A "Variables"). Not scored for PUBLIC. Table indicators: share of tables.
+  # Column indicators: share of columns per table, then the mean over tables (M§6 hierarchical means).
+  # ---------------------------------------------------------------------------------------------
+
+  - id: F22
+    label: Table keywords
+    description: The table has at least one dcat:keyword, measured as the proportion of tables.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#tableKeywordAvailability"
+    dimension: findability
+    entity: table
+    property: dcat:keyword
+    check: {kind: set}
+    aggregate: share-of-tables
+    weights: {PUBLIC: n/a, RESTRICTED: 1, NON_PUBLIC: 1}
+
+  - id: A13
+    label: Table sample file
+    description: The table csvw:url is set and has a valid URL format, measured as the proportion of tables.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#tableSampleUrlAvailability"
+    dimension: accessibility
+    entity: table
+    property: csvw:url
+    check: {kind: valid-url, schemes: [http, https]}
+    aggregate: share-of-tables
+    weights: {PUBLIC: n/a, RESTRICTED: 0.5, NON_PUBLIC: 0.5}
+
+  - id: A14
+    label: Table sample file accessibility test
+    description: The table csvw:url returns an HTTP 2xx response, measured as the proportion of tables that have a URL.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#tableSampleUrlStatusCode"
+    dimension: accessibility
+    entity: table
+    property: csvw:url
+    check:
+      kind: url-test
+      passCodes: {PUBLIC: ["2xx"], RESTRICTED: ["2xx"], NON_PUBLIC: ["2xx"]}
+    valueCheckOf: csvw:url
+    aggregate: share-of-tables
+    weights: {PUBLIC: n/a, RESTRICTED: 0.25, NON_PUBLIC: 0.25}
+
+  - id: A15
+    label: Semantic annotation
+    description: The column csvw:propertyUrl is set and is an IRI, measured as the proportion of columns per table.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#propertyUrlAvailability"
+    dimension: accessibility
+    entity: column
+    property: csvw:propertyUrl
+    check: {kind: iri}
+    aggregate: share-of-columns-per-table
+    weights: {PUBLIC: n/a, RESTRICTED: 0.5, NON_PUBLIC: 0.5}
+
+  # A16: M§5.1 and DG SANTE reply to question 6: each distinct property URL is tested once across
+  # the catalogue; above urlTests.maxPropertyUrlsTested a deterministic sample is tested and the
+  # result is flagged estimated.
+  - id: A16
+    label: Semantic annotation accessibility test
+    description: The column csvw:propertyUrl returns an HTTP 2xx response, measured as the proportion of columns that have a property URL.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#propertyUrlStatusCode"
+    dimension: accessibility
+    entity: column
+    property: csvw:propertyUrl
+    check:
+      kind: url-test
+      passCodes: {PUBLIC: ["2xx"], RESTRICTED: ["2xx"], NON_PUBLIC: ["2xx"]}
+    valueCheckOf: csvw:propertyUrl
+    aggregate: share-of-columns-per-table
+    weights: {PUBLIC: n/a, RESTRICTED: 0.25, NON_PUBLIC: 0.25}
+
+  - id: I8
+    label: Datatype from CSVW vocabulary
+    description: The column csvw:datatype is a built-in CSVW datatype name, measured as the proportion of columns per table.
+    metric: "https://data.health.europa.eu/healthdcat-ap/mqa/voc#csvwDatatypeFromVocabulary"
+    dimension: interoperability
+    entity: column
+    property: csvw:datatype
+    check: {kind: csvw-datatype, acceptXsdIri: true}
+    aggregate: share-of-columns-per-table
+    weights: {PUBLIC: n/a, RESTRICTED: 0.25, NON_PUBLIC: 0.25}
+
+# M§9 Article 51 extension. A dataset with several healthdcatap:healthCategory values takes the
+# highest factor per indicator; factors are never multiplied together; numeric weights only.
+# DG SANTE decision of 2026-10-30 (follow-up to the reply to question 7): category (a), electronic
+# health records (EHRS), takes factor 2 as the baseline proof of concept. Every other category keeps
+# factor 1 until DG SANTE (unit C1) decides. Those categories are not listed: a category without an
+# entry here has factor 1.
+multipliers:
+  - category: "https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories/EHRS"
+    label: "(a) electronic health records"
+    factor: 2
+    indicators: [F14, F15, F17, I1]
+
+# M§5.1 URL accessibility tests. The evaluator makes the HTTP attempts with these settings and turns
+# a URL's attempt history into PASS, FAIL or PENDING with the policy below.
+urlTests:
+  # The method a URL test attempt starts with (HEAD or GET); also published in GET /methodology.
+  method: HEAD
+  getFallbackOn: [405, 501]
+  followRedirects: true
+  # The methodology sets no limit; a redirect loop fails as "too many redirects".
+  maxRedirects: 10
+  timeoutSeconds: 30
+  # A URL fails only after 3 failed attempts spread over 24 hours.
+  attempts: 3
+  attemptWindowHours: 24
+  retestDays: 7
+  perHostConcurrency: 2
+  perHostDelayMs: 200
+  userAgent: "HealthData@EU-MQA/1.0 (+https://data.health.europa.eu)"
+  # An invalid certificate is a failed attempt ("certificate"). Missing intermediate certificates
+  # are not fetched (no Authority Information Access, AIA). The evaluator verifies certificates even
+  # if this is set to false.
+  verifyTls: true
+  # Used by a url-test indicator that gives no passCodes for a profile.
+  defaultPassCodes: ["2xx"]
+  pendingRule: "A URL is excluded from scoring until it has passed once or failed `attempts` times within `attemptWindowHours`; a previous pass stays in force until then."
+  # DG SANTE reply to question 6: above this number of distinct property URLs in one dataset, the
+  # first N distinct URLs in SHA-256 order are tested, A16 is computed over the sampled columns only
+  # and flagged estimated. SHA-256 order gives the same sample however the RDF is ordered.
+  maxPropertyUrlsTested: 500
+  sampling: sha256-order
+
+vocabularies:
+  # I4 / I5 (M§7.3): flags of the EU file-type authority list
+  # (http://publications.europa.eu/resource/authority/file-type). The Publications Office list carries
+  # no such flags; data.europa.eu's MQA keeps them in piveau-utils. These lists are copied from
+  # piveau-utils 12.0.12 (io.piveau.vocabularies.FileType.isNonProprietary / isMachineReadable,
+  # resources non-proprietary-format.rdf and machine-readable-format.rdf, predicates
+  # edp:isNonProprietary / edp:isMachineReadable). They are copied, not read from the jar, so that a
+  # library upgrade cannot change scores without a new methodology version.
+  fileType:
+    scheme: "http://publications.europa.eu/resource/authority/file-type"
+    derivedFrom: "io.piveau.utils:piveau-utils:12.0.12 non-proprietary-format.rdf, machine-readable-format.rdf"
+    nonProprietary:
+      - "http://publications.europa.eu/resource/authority/file-type/BMP"
+      - "http://publications.europa.eu/resource/authority/file-type/CSV"
+      - "http://publications.europa.eu/resource/authority/file-type/DBF"
+      - "http://publications.europa.eu/resource/authority/file-type/GEOJSON"
+      - "http://publications.europa.eu/resource/authority/file-type/GZIP"
+      - "http://publications.europa.eu/resource/authority/file-type/HTML"
+      - "http://publications.europa.eu/resource/authority/file-type/ICS"
+      - "http://publications.europa.eu/resource/authority/file-type/JPEG2000"
+      - "http://publications.europa.eu/resource/authority/file-type/JSON"
+      - "http://publications.europa.eu/resource/authority/file-type/JSON_LD"
+      - "http://publications.europa.eu/resource/authority/file-type/KML"
+      - "http://publications.europa.eu/resource/authority/file-type/KMZ"
+      - "http://publications.europa.eu/resource/authority/file-type/NETCDF"
+      - "http://publications.europa.eu/resource/authority/file-type/ODS"
+      # PDF is not in the piveau-utils list. It is added because M§8 worked example 1 scores a PDF
+      # distribution as non-proprietary: it loses I5 (machine readable) only, not I4.
+      - "http://publications.europa.eu/resource/authority/file-type/PDF"
+      - "http://publications.europa.eu/resource/authority/file-type/PNG"
+      - "http://publications.europa.eu/resource/authority/file-type/RDF_N_QUADS"
+      - "http://publications.europa.eu/resource/authority/file-type/RDF_N_TRIPLES"
+      - "http://publications.europa.eu/resource/authority/file-type/RDF_TRIG"
+      - "http://publications.europa.eu/resource/authority/file-type/RDF_TURTLE"
+      - "http://publications.europa.eu/resource/authority/file-type/RDF_XML"
+      - "http://publications.europa.eu/resource/authority/file-type/RSS"
+      - "http://publications.europa.eu/resource/authority/file-type/RTF"
+      - "http://publications.europa.eu/resource/authority/file-type/TAR"
+      - "http://publications.europa.eu/resource/authority/file-type/TIFF"
+      - "http://publications.europa.eu/resource/authority/file-type/TSV"
+      - "http://publications.europa.eu/resource/authority/file-type/TXT"
+      - "http://publications.europa.eu/resource/authority/file-type/WMS_SRVC"
+      - "http://publications.europa.eu/resource/authority/file-type/XML"
+      - "http://publications.europa.eu/resource/authority/file-type/ZIP"
+    machineReadable:
+      - "http://publications.europa.eu/resource/authority/file-type/CSV"
+      - "http://publications.europa.eu/resource/authority/file-type/GEOJSON"
+      - "http://publications.europa.eu/resource/authority/file-type/ICS"
+      - "http://publications.europa.eu/resource/authority/file-type/JSON"
+      - "http://publications.europa.eu/resource/authority/file-type/JSON_LD"
+      - "http://publications.europa.eu/resource/authority/file-type/KML"
+      - "http://publications.europa.eu/resource/authority/file-type/KMZ"
+      - "http://publications.europa.eu/resource/authority/file-type/NETCDF"
+      - "http://publications.europa.eu/resource/authority/file-type/ODS"
+      - "http://publications.europa.eu/resource/authority/file-type/RDFA"
+      - "http://publications.europa.eu/resource/authority/file-type/RDF_N_QUADS"
+      - "http://publications.europa.eu/resource/authority/file-type/RDF_N_TRIPLES"
+      - "http://publications.europa.eu/resource/authority/file-type/RDF_TRIG"
+      - "http://publications.europa.eu/resource/authority/file-type/RDF_TURTLE"
+      - "http://publications.europa.eu/resource/authority/file-type/RDF_XML"
+      - "http://publications.europa.eu/resource/authority/file-type/RSS"
+      - "http://publications.europa.eu/resource/authority/file-type/SHP"
+      - "http://publications.europa.eu/resource/authority/file-type/TSV"
+      - "http://publications.europa.eu/resource/authority/file-type/XLS"
+      - "http://publications.europa.eu/resource/authority/file-type/XLSX"
+      - "http://publications.europa.eu/resource/authority/file-type/XML"
+
+  # I6 (M§7.3): the media type is an IRI of the IANA media-type register. The value must be an IRI
+  # (not a literal) starting with one of `iriPrefixes`; the part after the prefix ("type/subtype",
+  # compared case-insensitively) must be a registered media type. The register is the one bundled
+  # with piveau-utils on the evaluator's classpath (io.piveau.vocabularies.IanaType, resources
+  # IANA/*.csv, column "Template"), the same check data.europa.eu applies. This file does not copy
+  # the register. Its content is part of the methodology hash, so a piveau-utils upgrade that
+  # changes the register changes the hash without an edit here. The evaluator logs the register's
+  # size and fingerprint at start-up ("IANA register: ...").
+  iana:
+    iriPrefixes:
+      - "https://www.iana.org/assignments/media-types/"
+      - "http://www.iana.org/assignments/media-types/"
+    registeredOnly: true
+    register: "IANA media-type register bundled with piveau-utils on the evaluator's classpath (IANA/{application,audio,font,haptics,image,message,model,multipart,text,video}.csv); its content is part of the methodology hash"
+
+  # I8 (M§7.3): the built-in datatype names of the CSVW metadata vocabulary (W3C Recommendation
+  # "Metadata Vocabulary for Tabular Data", section 5.11.1), including the aliases any, binary,
+  # datetime and number. Compared case-sensitively against the literal value. With
+  # `acceptXsdIri: true` on I8, an IRI in the XSD namespace whose local name is in this list also passes.
+  csvwDatatypes:
+    - any
+    - anyAtomicType
+    - anyURI
+    - base64Binary
+    - binary
+    - boolean
+    - byte
+    - date
+    - dateTime
+    - dateTimeStamp
+    - datetime
+    - dayTimeDuration
+    - decimal
+    - double
+    - duration
+    - float
+    - gDay
+    - gMonth
+    - gMonthDay
+    - gYear
+    - gYearMonth
+    - hexBinary
+    - html
+    - int
+    - integer
+    - json
+    - language
+    - long
+    - Name
+    - NMTOKEN
+    - negativeInteger
+    - nonNegativeInteger
+    - nonPositiveInteger
+    - normalizedString
+    - number
+    - positiveInteger
+    - QName
+    - short
+    - string
+    - time
+    - token
+    - unsignedByte
+    - unsignedInt
+    - unsignedLong
+    - unsignedShort
+    - xml
+    - yearMonthDuration

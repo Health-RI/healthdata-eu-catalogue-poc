@@ -1,6 +1,6 @@
 # HealthData@EU Central Platform - local proof of concept for Health-RI.
 #
-# Adapted from hdeu-starter-kit (Release 8): local-scenario.yml, domibus/docker-compose-{europe,national}.yaml,
+# Adapted from hdeu-starter-kit (Release 9): local-scenario.yml, domibus/docker-compose-{europe,national}.yaml,
 # crossborder_gateway/docker-compose.yml and drupal_cms/docker-compose.yml, merged into one project.
 # Differences from the starter kit:
 #   - no Keycloak container: hdeu-auth and hdeu-access use the external Keycloak configured in .env
@@ -44,6 +44,8 @@ services:
       - hdeu-hub-ui
       - hdeu-hub-repo
       - hdeu-access
+      # nginx resolves its upstream host names at start-up, so /mqa/api/ needs hdeu-mqa-core to exist.
+      - hdeu-mqa-core
     networks:
       proxy-ui-nw:
         aliases:
@@ -150,7 +152,7 @@ services:
       - JAVA_OPTS=-Xms300m -Xmx1g
       - VITE_API_BASE_URL=${VITE_API_BASE_URL:-http://healthdata-local.com/hub/api/search/}
       - VITE_API_HUB_URL=${VITE_API_HUB_URL:-http://healthdata-local.com/hub/api/repo/}
-      - VITE_API_QUALITY_BASE_URL=${VITE_API_QUALITY_BASE_URL:-http://healthdata-local.com/mqa/api/cache/}
+      - VITE_API_QUALITY_BASE_URL=${VITE_API_QUALITY_BASE_URL:-http://healthdata-local.com/mqa/api/}
       - VITE_API_SIMILARITY_BASE_URL=${VITE_API_SIMILARITY_BASE_URL:-http://healthdata-local.com/mqa/api/similarities/}
       - VITE_API_FILE_UPLOAD_URL=${VITE_API_FILE_UPLOAD_URL:-http://healthdata-local.com/hub/api/store/}
       - VITE_API_SPARQL_URL=${VITE_API_SPARQL_URL:-http://healthdata-local.com/api/virtuoso/sparql}
@@ -260,7 +262,7 @@ services:
       # application is refused by the guard that can explain why rather than by the body handler.
       - HEALTH_DATA_BODY_LIMIT=33554432
       # Largest application accepted for storage. MongoDB's 16 MB BSON limit is hard and applies
-      # again at the central and national dispatchers; 15 MB leaves room for BSON framing.
+      # again at the central and Connected Entity dispatchers; 15 MB leaves room for BSON framing.
       - HEALTH_DATA_APPLICATION_STORAGE_LIMIT=15728640
       - HUB_STORE_UPLOAD_DATA_URL=http://hdeu-hub-store:8080
       - DATA_ACCESS_DISPATCHER_INTERVAL=60000
@@ -308,6 +310,85 @@ services:
     ports:
       - "8085:8080"
       - "5005:5005" # debug port
+    restart: on-failure
+
+  # Metadata quality assessment (MQA). Both images build from the root of the hdeu-mqa submodule,
+  # because each module builds together with the parent POM.
+  hdeu-mqa-evaluator:
+    image: hdeu-mqa-evaluator:latest
+    container_name: hdeu-mqa-evaluator
+    build:
+      context: ./services/hdeu-mqa
+      dockerfile: hdeu-mqa-evaluator/Dockerfile
+    logging:
+      options:
+        max-size: "50m"
+    networks:
+      proxy-ui-nw: {}
+    volumes:
+      # The methodology the evaluator applies. Without HDEU_MQA_METHODOLOGY_FILE the evaluator uses
+      # the copy bundled in its image. The container runs as uid/gid 1000, so on Linux the file must
+      # be readable by that user.
+      - ./config/hdeu-mqa/methodology-1.0.yaml:/usr/verticles/methodology/methodology-1.0.yaml:ro
+    environment:
+      - JAVA_OPTS=-Xms300m -Xmx1g -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5013
+      - HTTP_PORT=8080
+      - HDEU_MQA_METHODOLOGY_FILE=/usr/verticles/methodology/methodology-1.0.yaml
+      # Comma-separated API keys accepted on the protected operation (POST /url-tests, used by
+      # hdeu-mqa-core with HDEU_MQA_EVALUATOR_API_KEY).
+      - HDEU_MQA_EVALUATOR_API_KEYS=dc40b279-ce2d-4638-8757-eacfe9aa3c3f
+      # Keeps the URL tests away from private and loopback addresses, so a dataset cannot point the
+      # tester at internal services. Set it to true only to test URLs that are served from private
+      # hosts, for example a local copy of the portal.
+      - HDEU_MQA_URL_TEST_ALLOW_PRIVATE=false
+    ports:
+      - "8096:8080"
+      - "5013:5013" # debug port
+    restart: on-failure
+
+  hdeu-mqa-core:
+    image: hdeu-mqa-core:latest
+    container_name: hdeu-mqa-core
+    build:
+      context: ./services/hdeu-mqa
+      dockerfile: hdeu-mqa-core/Dockerfile
+    logging:
+      options:
+        max-size: "50m"
+    networks:
+      mongo-nw: {}
+      virtuoso-repo-nw: {}
+      search-repo-nw: {}
+      proxy-ui-nw: {}
+    depends_on:
+      - mongodb
+      - virtuoso
+      - hdeu-mqa-evaluator
+    environment:
+      - JAVA_OPTS=-Xms300m -Xmx1g -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5012
+      - HTTP_PORT=8080
+      # hdeu-hub-repo sends this key with its change notifications (HDEU_MQA_CONFIG in config/hub-repo/conf/config.json).
+      - HDEU_MQA_API_KEY=345e6212-a44c-45ae-8045-2350d345cce2
+      - MONGO_DB_URI=mongodb://mongoAdmin:mongoSecret123!@mongodb:27017,mongodb-secondary:27018/?replicaSet=rs0&authSource=admin&readPreference=secondaryPreferred
+      - MONGO_DB=mqa
+      # Same values as hdeu-hub-repo (config/hub-repo/conf/config.json). hdeu-mqa-core only reads from Virtuoso.
+      - 'PIVEAU_TRIPLESTORE_CONFIG={"address":"http://virtuoso:8890","graphEndpoint":"/sparql-graph-crud","graphAuthEndpoint":"/sparql-graph-crud-auth","queryEndpoint":"/sparql","queryAuthEndpoint":"/sparql-auth","username":"dba","password":"dba"}'
+      - 'PIVEAU_DCATAP_SCHEMA_CONFIG={"baseUri":"http://healthdata-local.com/","catalogueContext":"catalogues/","datasetContext":"datasets/","distributionContext":"set/distribution/","historyMetricsContext":"id/history_metrics/","metricsContext":"id/metrics/","recordContext":"set/record/"}'
+      - HUB_REPO_ADDRESS=http://hdeu-hub-repo:8080
+      - HUB_REPO_API_KEY=7c6a7c98-20e1-4915-ba0c-985b6724560b
+      - HUB_SEARCH_ADDRESS=http://hdeu-hub-search:8080
+      - HDEU_MQA_EVALUATOR_URL=http://hdeu-mqa-evaluator:8080
+      - HDEU_MQA_EVALUATOR_API_KEY=dc40b279-ce2d-4638-8757-eacfe9aa3c3f
+      # Quality reports to the Connected Entity nodes go through the Central Dispatcher (hdeu-dispatcher,
+      # profile "exchange"), with the same URL and key as hdeu-access. Set HDEU_MQA_REPORTS_ENABLED=false
+      # in .env when the "exchange" profile is off.
+      - DISPATCHER_URL=http://health-data-dispatcher:5100
+      - DISPATCHER_X_API_KEY=47173bdf-bba8-436c-912c-ad12be97ba34
+      - HDEU_MQA_REPORTS_ENABLED=${HDEU_MQA_REPORTS_ENABLED:-true}
+      - CORS_DOMAINS=http://healthdata-local.com
+    ports:
+      - "8095:8080"
+      - "5012:5012" # debug port
     restart: on-failure
 
   hdeu-mail:
@@ -840,7 +921,7 @@ services:
     image: hdeu-national-dispatcher:latest
     build:
       context: ./services/healthdataeu-national-infrastructure
-      dockerfile: DockerfileNational
+      dockerfile: DockerfileConnectedEntity
     container_name: national-dispatcher-1
     logging:
       options:
